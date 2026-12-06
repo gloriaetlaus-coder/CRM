@@ -154,6 +154,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
   .ai-status{order:2}
   .nav{order:3;flex:0 0 100% !important;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px}
   .nav a{padding:9px 15px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+  .topbar-cta{order:4;flex:1 1 100%}
   /* 页面容器与标题 */
   main{padding:18px 14px 40px}
   .page-title{font-size:22px}
@@ -230,6 +231,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
       <span class="demo-badge">虚构演示</span>
     </div>
     <nav class="nav" id="nav"></nav>
+    <button class="btn sm topbar-cta" style="white-space:nowrap" onclick="openQuickTicketForm()">＋ 新建工单</button>
     <div class="ai-status" id="dbStatus" title="数据连接状态">
       <span class="ai-dot" id="dbDot" style="background:var(--muted)"></span><span id="dbStatusText">连接中…</span>
       <div class="ai-pop">
@@ -344,7 +346,7 @@ const STORE_KEY = 'xingheng_cs_center_v1';
 const SUPABASE_URL = (window.XH_CONFIG && window.XH_CONFIG.supabaseUrl) || '';
 const SUPABASE_KEY = (window.XH_CONFIG && window.XH_CONFIG.supabaseKey) || '';
 
-const CLOUD = { client:null, mode:'connecting', detail:'', channel:null, globalSessionBlocked:false };
+const CLOUD = { client:null, mode:'connecting', detail:'', channel:null, globalSessionBlocked:false, ticketColsBlocked:false };
 
 function updateDbStatus(){
   const dot = $('#dbDot'), text = $('#dbStatusText'), detail = $('#dbDetail');
@@ -410,8 +412,8 @@ const Cloud = {
   customerToRow: c => ({ id:c.id, name:c.name, industry:c.industry, tier:c.tier, category:c.category, seats:c.seats??0, contractEnd:c.contractEnd||null, mrr:c.mrr??0, health:c.health??0, status:c.status, csManager:c.csManager, contactPerson:c.contactPerson, contactPhone:c.contactPhone, contactEmail:c.contactEmail, lastActive:c.lastActive, notes:c.notes }),
   rowToOpp: r => ({ id:r.id, customerId:r.customerId, name:r.name, amount:Number(r.amount||0), stage:r.stage, expectedCloseDate:r.expectedCloseDate, lossReason:r.lossReason, owner:r.owner, createdAt:r.created_at }),
   oppToRow: o => ({ id:o.id, customerId:o.customerId, name:o.name, amount:o.amount??0, stage:o.stage||'初步接触', expectedCloseDate:o.expectedCloseDate||null, lossReason:o.lossReason||null, owner:o.owner, created_at:o.createdAt }),
-  rowToTicket: r => ({ id:r.id, customerId:r.customerId, priority:r.priority, status:r.status, source:r.source, identityRole:r.identityRole, problemDescription:r.problemDescription, impactScope:r.impactScope, confirmedFacts:r.confirmedFacts, attemptedSteps:r.attemptedSteps, pendingInfo:r.pendingInfo, emotionNotes:r.emotionNotes, suggestedActions:r.suggestedActions, suggestedTeam:r.suggestedTeam, createdAt:r.created_at, updatedAt:r.updated_at }),
-  ticketToRow: t => ({ id:t.id, customerId:t.customerId, priority:t.priority, status:t.status, source:t.source, identityRole:t.identityRole, problemDescription:t.problemDescription, impactScope:t.impactScope, confirmedFacts:t.confirmedFacts, attemptedSteps:t.attemptedSteps, pendingInfo:t.pendingInfo, emotionNotes:t.emotionNotes, suggestedActions:t.suggestedActions, suggestedTeam:t.suggestedTeam, created_at:t.createdAt, updated_at:t.updatedAt }),
+  rowToTicket: r => ({ id:r.id, customerId:r.customerId, title:r.title || null, problemType:r.problemType || null, owner:r.owner || null, priority:r.priority, status:r.status, source:r.source, identityRole:r.identityRole, problemDescription:r.problemDescription, impactScope:r.impactScope, confirmedFacts:r.confirmedFacts, attemptedSteps:r.attemptedSteps, pendingInfo:r.pendingInfo, emotionNotes:r.emotionNotes, suggestedActions:r.suggestedActions, suggestedTeam:r.suggestedTeam, createdAt:r.created_at, updatedAt:r.updated_at }),
+  ticketToRow: t => ({ id:t.id, customerId:t.customerId, title:t.title ?? null, problemType:t.problemType ?? null, owner:t.owner ?? null, priority:t.priority, status:t.status, source:t.source, identityRole:t.identityRole, problemDescription:t.problemDescription, impactScope:t.impactScope, confirmedFacts:t.confirmedFacts, attemptedSteps:t.attemptedSteps, pendingInfo:t.pendingInfo, emotionNotes:t.emotionNotes, suggestedActions:t.suggestedActions, suggestedTeam:t.suggestedTeam, created_at:t.createdAt, updated_at:t.updatedAt }),
 
   async init(){
     if(!SUPABASE_URL || !SUPABASE_KEY){ CLOUD.mode='offline'; CLOUD.detail='未找到 config.js 或配置不完整，已切换本机缓存模式。'; updateDbStatus(); return false; }
@@ -473,8 +475,14 @@ const Cloud = {
       if(error) throw error;
     }
     if(data.tickets?.length){
-      const { error } = await c.from('tickets').upsert(data.tickets.map(this.ticketToRow));
-      if(error) throw error;
+      const rows = data.tickets.map(t => this.ticketToRow(t));
+      let { error } = await c.from('tickets').upsert(rows);
+      if(error){
+        // 共享库工单表未升级（新列缺失 / customerId 仍非空）：退化为旧结构仅同步关联客户的工单
+        const legacy = rows.filter(r => r.customerId).map((r, i) => { const { title, problemType, owner, ...rest } = r; return rest; });
+        if(legacy.length){ const r2 = await c.from('tickets').upsert(legacy); if(r2.error) throw r2.error; }
+        CLOUD.ticketColsBlocked = true; // 免关联工单与新字段仅本机保存
+      } else { CLOUD.ticketColsBlocked = false; }
     }
     if(data.chatSessions?.length){
       const rows = data.chatSessions.map(s => ({ id:s.id, customerId:s.customerId, started_at:s.startedAt||new Date().toISOString() }));
@@ -781,14 +789,15 @@ const healthColor = h => h >= 75 ? 'var(--ok)' : h >= 50 ? 'var(--p2)' : 'var(--
 const teamShort = t => t === '技术支持团队' ? '技术支持' : t === '客户成功团队（CSM）' ? 'CSM' : t === '商务团队' ? '商务' : t;
 
 function ticketRow(t){
-  const c = Store.customer(t.customerId);
+  const c = t.customerId ? Store.customer(t.customerId) : null;
+  const mainText = t.title ? `<strong>${esc(t.title)}</strong>${t.problemDescription && t.problemDescription !== t.title ? `<div class="sub">${esc(String(t.problemDescription).slice(0,50))}</div>` : ''}` : esc(t.problemDescription);
   return `<tr class="clickable" onclick="location.hash='#/tickets/${t.id}'">
     <td data-label="工单号"><strong>${esc(t.id)}</strong><div class="sub">${fmtDT(t.createdAt)}</div></td>
-    <td data-label="客户">${esc(c ? c.name : '（未知客户）')}</td>
+    <td data-label="客户">${esc(c ? c.name : (t.customerId ? '（未知客户）' : '未关联客户'))}</td>
     <td data-label="优先级">${prioBadge(t.priority)}</td>
     <td data-label="状态">${statusBadge(t.status)}</td>
     <td data-label="建议团队" class="tier">${esc(teamShort(t.suggestedTeam))}</td>
-    <td data-label="问题描述" class="t-full"><div title="${esc(t.problemDescription)}">${esc(t.problemDescription)}</div></td>
+    <td data-label="${t.title ? '标题' : '问题描述'}" class="t-full"><div title="${esc(t.problemDescription || t.title)}">${mainText}</div></td>
   </tr>`;
 }
 function ticketTable(tickets){
@@ -1252,7 +1261,7 @@ function renderTicketList(){
   const f = ticketFilters;
   const list = Store.data.tickets.filter(t => {
     const c = Store.customer(t.customerId);
-    const hay = [t.id, c?c.name:'', t.problemDescription, t.suggestedTeam].join(' ').toLowerCase();
+    const hay = [t.id, c?c.name:'', t.title, t.problemDescription, t.suggestedTeam].join(' ').toLowerCase();
     return (!f.q || hay.includes(f.q.toLowerCase())) && (!f.p || t.priority===f.p) && (!f.s || t.status===f.s) && (!f.team || t.suggestedTeam===f.team);
   }).sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
   $('#ticketList').innerHTML = ticketTable(list);
@@ -1275,10 +1284,13 @@ Views.ticket = (tid) => {
     <h1 class="page-title" style="margin:0">${esc(t.id)}</h1>
     ${prioBadge(t.priority)} ${statusBadge(t.status)}
   </div>
-  <p class="page-desc"><a href="#/customers/${t.customerId}">${esc(c?c.name:'未知客户')}</a> · 创建于 ${fmtDT(t.createdAt)} · 更新于 ${fmtDT(t.updatedAt)} · 来源：${t.source==='ai-session'?'AI 会话（工单向导预填）':'手动创建'}</p>
+  <p class="page-desc">${c ? `<a href="#/customers/${t.customerId}">${esc(c.name)}</a>` : '<span style="color:var(--muted)">未关联客户</span>'} · 创建于 ${fmtDT(t.createdAt)} · 更新于 ${fmtDT(t.updatedAt)} · 来源：${t.source==='ai-session'?'AI 会话（工单向导预填）':t.source==='quick'?'快捷建单':'手动创建'}</p>
   <div class="detail-grid">
     <div class="card white">
-      <h2 class="section-h" style="margin-top:0">升级工单 · 十项模板</h2>
+      <h2 class="section-h" style="margin-top:0">${t.title || t.problemType || t.owner ? '工单信息 · 十项模板' : '升级工单 · 十项模板'}</h2>
+      ${t.title ? field('标题', t.title) : ''}
+      ${t.problemType ? field('问题类型', t.problemType) : ''}
+      ${t.owner ? field('负责人', t.owner) : ''}
       ${field('1 · 身份与角色', t.identityRole)}
       ${field('2 · 问题描述与诉求', t.problemDescription)}
       ${field('3 · 影响范围', t.impactScope)}
@@ -1306,11 +1318,11 @@ Views.ticket = (tid) => {
   </div>`;
 };
 function ticketSummaryText(t){
-  const c = Store.customer(t.customerId);
+  const c = t.customerId ? Store.customer(t.customerId) : null;
   const g = v => v && String(v).trim() ? v : '待确认';
   return `星衡 CRM｜客户问题升级工单
 工单号：${t.id} ｜ 状态：${t.status}
-客户：${c ? c.name : '待确认'}
+客户：${c ? c.name : '未关联客户'}${t.title ? '\n标题：' + g(t.title) : ''}${t.problemType ? '\n问题类型：' + g(t.problemType) : ''}${t.owner ? '\n负责人：' + g(t.owner) : ''}
 1. 客户身份与角色：${g(t.identityRole)}
 2. 问题描述与客户诉求：${g(t.problemDescription)}
 3. 影响范围：${g(t.impactScope)}
@@ -1450,8 +1462,61 @@ function adminDiagHTML(){
     <div><p style="font-weight:600;color:var(--ink)">数据服务</p><p style="margin-top:4px">${dataLabel}${CLOUD.detail ? '。附加信息：' + esc(CLOUD.detail) : ''}</p></div>
     <div><p style="font-weight:600;color:var(--ink)">AI 服务</p><p style="margin-top:4px">${aiMap[AI_STATUS.mode] || AI_STATUS.mode} · 适配器 ${AgentService.adapterName} · 模型 ${model}</p></div>
     <div><p style="font-weight:600;color:var(--ink)">本机数据规模</p><p style="margin-top:4px">客户 ${d.customers.length} · 商机 ${(d.opportunities||[]).length} · 工单 ${d.tickets.length} · 会话 ${d.chatSessions.length}</p></div>
-    <div><p style="font-weight:600;color:var(--ink)">全局会话同步</p><p style="margin-top:4px">${CLOUD.globalSessionBlocked ? '共享库暂不支持，全局会话仅本机保存' : '共享库可同步（如暂不支持，会自动降级为本机保存并提示）'}</p></div>
+    <div><p style="font-weight:600;color:var(--ink)">共享库升级状态</p><p style="margin-top:4px">${CLOUD.globalSessionBlocked && CLOUD.ticketColsBlocked ? '全局会话与免关联工单暂不可同步（仅本机保存）' : CLOUD.globalSessionBlocked ? '全局会话暂不可同步（仅本机保存）' : CLOUD.ticketColsBlocked ? '免关联工单暂不可同步（仅本机保存）' : '当前版本字段均支持同步'}</p></div>
   </div>`;
+}
+
+/* ---- 顶栏快捷建单：轻量表单，可不关联客户（十项完整模板见工单页 → 新建工单） ---- */
+function openQuickTicketForm(){
+  $('#modalRoot').innerHTML = `
+  <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-h">快速新建工单</div>
+      <div class="modal-sub">轻量入口，适合随手记录问题；可以不关联客户。补充十项升级字段请在工单页使用完整模板。</div>
+      <div class="fieldblock"><label>标题 <em>*</em></label><input id="q_title" placeholder="如：移动端登录报错"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
+        <div class="fieldblock"><label>关联客户（可选）</label>
+          <select id="q_customer"><option value="">不关联客户</option>${Store.data.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+        </div>
+        <div class="fieldblock"><label>问题类型</label>
+          <select id="q_type"><option>功能咨询</option><option>故障排查</option><option>权限配置</option><option>数据问题</option><option>其他</option></select>
+        </div>
+        <div class="fieldblock"><label>优先级（P 级）</label>
+          <select id="q_priority"><option value="P3">P3 一般</option><option value="P2">P2 高优先级</option><option value="P1">P1 紧急</option></select>
+        </div>
+        <div class="fieldblock"><label>负责人</label><input id="q_owner" placeholder="如：唐予安"></div>
+      </div>
+      <div class="fieldblock"><label>问题描述</label><textarea id="q_problem" placeholder="问题的简要描述与客户诉求"></textarea></div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn" onclick="saveQuickTicket()">保存工单</button>
+      </div>
+    </div>
+  </div>`;
+}
+function saveQuickTicket(){
+  const title = $('#q_title').value.trim();
+  if(!title){ toast('请填写工单标题'); return; }
+  const cid = $('#q_customer').value || null;
+  const problem = $('#q_problem').value.trim();
+  const t = {
+    id: 'T-' + String(Date.now()).slice(-6),
+    customerId: cid,
+    title,
+    problemType: $('#q_type').value,
+    owner: $('#q_owner').value.trim() || '待确认',
+    priority: $('#q_priority').value,
+    status: '待处理',
+    source: 'quick',
+    problemDescription: problem || title,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  Store.data.tickets.push(t);
+  Store.save();
+  closeModal();
+  toast(`工单 ${t.id} 已创建${cid ? '' : '（未关联客户）'}`);
+  location.hash = '#/tickets/' + t.id;
 }
 
 /* =====================================================
