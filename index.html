@@ -923,7 +923,7 @@ Views.dashboard = () => {
         <p style="color:var(--muted);font-size:13px">常用操作</p>
         <a class="btn sm" href="#/tickets" style="text-align:center">新建 / 处理工单</a>
         <a class="btn sm ghost" href="#/customers" style="text-align:center">查看客户列表</a>
-        <a class="btn sm ghost" href="#/chat" style="text-align:center">AI 在线客服（未接入）</a>
+        <a class="btn sm ghost" id="dashAiEntry" href="#/chat" style="text-align:center">AI 在线客服</a>
         <a class="btn sm ghost" href="#/analytics" style="text-align:center">运营管理后台</a>
       </div>
       <div class="card white" style="margin-top:16px">
@@ -1441,6 +1441,8 @@ Store.init();
   updateChatWarnBar();
   const dDot = $('#dashAiDot'), dText = $('#dashAiText');
   if(dDot){ const t = $('#aiStatusText').textContent; dDot.style.background = getComputedStyle($('#aiDot')).backgroundColor; dText.textContent = t.replace('AI 客服','').replace('AI 服务','').trim() || t; }
+  const entry = $('#dashAiEntry');
+  if(entry){ const suffix = { ready:'（在线）', nobalance:'（待充值）', nokey:'（密钥未配置）', undeployed:'（未部署）', unreachable:'（不可达）', checking:'（检测中）' }[AI_STATUS.mode] || ''; entry.textContent = 'AI 在线客服' + suffix; }
 })();
 </script>
 </body>
