@@ -28,3 +28,10 @@
 - AI 接入调查落盘 docs/ai-integration-plan.md：官方专家 API 未确认存在（知识库两轮检索无口径；MCP 仅 stdio/SSE 方向相反）；方案 B = Supabase Edge Function 服务端中间层 + OpenAI-compatible 模型；密钥只入 Supabase Secrets；知识文件随函数部署；等待用户提供模型服务商+Key 后才动代码
 - AgentService/Adapters/sendMessage 未改动一行
 
+## 2026-12-06 v0.3.1 弹窗横向滚动修复
+- 用户真机反馈：手机端新建客户弹窗可出现横向滑动与横向滚动条
+- 根因：`.modal{overflow-y:auto}` 未声明 overflow-x，CSS 规范下另一方向计算为 auto，iOS 上任何控件 1px 超宽即出现横向滚动条
+- 修复：基础 `.modal` 明确 `overflow-x:hidden`（桌面无视觉变化）；手机端追加 `.modal .grid > *, .fieldblock{min-width:0;max-width:100%}`、控件 `width:100%;max-width:100%;min-width:0`、date/number 输入 `appearance:none`
+- 验证：375px 下新建客户/新建工单两弹窗 overflowX=hidden、scrollWidth=clientWidth=321、最宽输入 289px、截图无横滚条
+- 偏好记录：线上地址一律裸贴，不用 ** 加粗包裹（用户明确要求）
+
