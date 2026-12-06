@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>星衡 CRM 客户成功中心 · 虚构演示</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --bg:#FFFFFF; --surface:#F5F5F7; --ink:#1D1D1F; --muted:#6E6E73;
@@ -152,6 +153,14 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
       <span class="demo-badge">虚构演示</span>
     </div>
     <nav class="nav" id="nav"></nav>
+    <div class="ai-status" id="dbStatus" title="共享数据库连接状态">
+      <span class="ai-dot" id="dbDot" style="background:var(--muted)"></span><span id="dbStatusText">连接中…</span>
+      <div class="ai-pop">
+        <strong>共享数据库（Supabase）</strong><br>
+        在线：数据与所有访客实时共享；离线：自动使用本机缓存继续演示，但数据不同步。<br><br>
+        <span id="dbDetail"></span>
+      </div>
+    </div>
     <div class="ai-status" id="aiStatus">
       <span class="ai-dot"></span><span id="aiStatusText">AI 服务未接入</span>
       <div class="ai-pop">
@@ -168,7 +177,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
 <main id="view"></main>
 
 <footer>
-  星衡 CRM 为虚构产品演示环境（星衡科技·专业版 V5.2），不对应真实企业或实际客户服务。本应用全部客户、工单、会话数据均为虚构演示数据，仅保存在浏览器本地（localStorage）。
+  星衡 CRM 为虚构产品演示环境（星衡科技·专业版 V5.2），不对应真实企业或实际客户服务。本应用全部客户、商机、工单、会话数据均为虚构演示数据，保存在共享演示数据库（Supabase），任何访客均可查看与修改，请勿填入任何真实信息。离线时自动使用本机缓存。
 </footer>
 
 <div id="modalRoot"></div>
@@ -232,30 +241,248 @@ const SEED = {
     { id:'T-241205', customerId:'c002', priority:'P2', status:'待处理', source:'manual', createdAt:'2026-12-04T14:16:00', updatedAt:'2026-12-04T14:16:00',
       identityRole:'销售经理（客户自述「我带团队看报表」；推断为经理，待确认）', problemDescription:'「对齐了筛选条件之后，报表里的赢单金额还是和商机列表差了十几万，财务对不上账。」客户诉求：给财务一个可信的数字口径。', impactScope:'部分', confirmedFacts:'已按 F06 完成四步核查：筛选口径一致；统计口径（赢单按成交时间统计）已核对；等待 15 分钟刷新后对比时间切片仍不一致；金额缺失明显。', attemptedSteps:'筛选对照、口径核对、刷新延迟等待三次排查均已完成。', pendingInfo:'客户截图中报表与列表的具体数字、涉及的商机明细。', emotionNotes:'客户语气不满，涉及财务对账；已致歉并说明将升级处理。', suggestedActions:'【AI 建议】升级技术支持核查报表统计服务与商机列表数据一致性。', suggestedTeam:'技术支持团队' }
   ],
+  opportunities: [
+    { id:'o001', customerId:'c001', name:'2027 年度席位扩容（160 席）', amount:820000, stage:'方案报价', expectedCloseDate:'2027-01-31', lossReason:null, owner:'唐予安', createdAt:'2026-11-12T10:20:00' },
+    { id:'o002', customerId:'c001', name:'移动端 App 增购（80 用户）', amount:96000, stage:'需求确认', expectedCloseDate:'2026-12-31', lossReason:null, owner:'唐予安', createdAt:'2026-11-28T14:05:00' },
+    { id:'o003', customerId:'c002', name:'公海管理培训服务包', amount:28000, stage:'赢单', expectedCloseDate:'2026-11-30', lossReason:null, owner:'倪清和', createdAt:'2026-11-02T09:40:00' },
+    { id:'o004', customerId:'c002', name:'报表定制开发', amount:65000, stage:'商务谈判', expectedCloseDate:'2026-12-20', lossReason:null, owner:'倪清和', createdAt:'2026-11-18T16:12:00' },
+    { id:'o005', customerId:'c003', name:'物流行业模板适配', amount:120000, stage:'需求确认', expectedCloseDate:'2027-02-28', lossReason:null, owner:'祁望津', createdAt:'2026-11-21T11:00:00' },
+    { id:'o006', customerId:'c003', name:'年度续约（80 席）', amount:322000, stage:'商务谈判', expectedCloseDate:'2026-12-31', lossReason:null, owner:'祁望津', createdAt:'2026-10-30T10:15:00' },
+    { id:'o007', customerId:'c004', name:'经销商管理模块（200 席）', amount:1450000, stage:'初步接触', expectedCloseDate:'2027-03-31', lossReason:null, owner:'麦知远', createdAt:'2026-12-01T09:26:00' },
+    { id:'o008', customerId:'c005', name:'新校区账号批量开通（3 校区）', amount:210000, stage:'赢单', expectedCloseDate:'2026-12-05', lossReason:null, owner:'罗雁回', createdAt:'2026-11-15T13:30:00' },
+    { id:'o009', customerId:'c005', name:'家校沟通插件试点', amount:48000, stage:'初步接触', expectedCloseDate:'2027-04-30', lossReason:null, owner:'罗雁回', createdAt:'2026-11-29T15:45:00' },
+    { id:'o010', customerId:'c008', name:'设备服务工单联动方案', amount:186000, stage:'方案报价', expectedCloseDate:'2027-01-20', lossReason:null, owner:'白亦洲', createdAt:'2026-11-19T10:08:00' },
+    { id:'o011', customerId:'c010', name:'案件管理字段扩展', amount:36000, stage:'输单', expectedCloseDate:'2026-11-30', lossReason:'客户决定自研字段方案，本期不采购', owner:'白亦洲', createdAt:'2026-10-25T11:22:00' },
+    { id:'o012', customerId:'c007', name:'会员积分对接试点', amount:88000, stage:'需求确认', expectedCloseDate:'2027-02-15', lossReason:null, owner:'唐予安', createdAt:'2026-11-26T09:18:00' }
+  ],
   chatSessions: []
 };
 
 /* =====================================================
- * 数据层：localStorage 持久化 + JSON 导入导出
+ * 数据层：共享数据库（Supabase）+ 本地缓存兜底
+ * - 在线：数据与所有访客实时共享（Realtime）
+ * - 离线：自动降级 localStorage，页面明确显示未同步
+ * - publishable key 仅能读写演示数据，任何管理密钥都不在前端
  * ===================================================*/
 const STORE_KEY = 'xingheng_cs_center_v1';
+const SUPABASE_URL = 'https://enhpgatmbjvfxkyngkim.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uqNMDFG1nrhRF4HO0lBCNw_XlqaZTHW';
+
+const CLOUD = { client:null, mode:'connecting', detail:'', channel:null };
+
+function updateDbStatus(){
+  const dot = $('#dbDot'), text = $('#dbStatusText'), detail = $('#dbDetail');
+  if(!dot) return;
+  if(CLOUD.mode === 'online'){ dot.style.background = 'var(--ok)'; text.textContent = '共享库已连接'; }
+  else if(CLOUD.mode === 'connecting'){ dot.style.background = 'var(--p2)'; text.textContent = '连接中…'; }
+  else { dot.style.background = 'var(--p1)'; text.textContent = '本地离线'; }
+  if(detail) detail.textContent = CLOUD.detail || (CLOUD.mode==='online' ? '所有访客共享同一套演示数据，实时同步。' : '当前使用本机缓存，数据未同步到云端。');
+}
+
+const Cloud = {
+  rowToCustomer: r => ({ id:r.id, name:r.name, industry:r.industry, tier:r.tier, category:r.category, seats:r.seats, contractEnd:r.contractEnd, mrr:Number(r.mrr||0), health:r.health, status:r.status, csManager:r.csManager, contactPerson:r.contactPerson, contactPhone:r.contactPhone, contactEmail:r.contactEmail, lastActive:r.lastActive, notes:r.notes }),
+  customerToRow: c => ({ id:c.id, name:c.name, industry:c.industry, tier:c.tier, category:c.category, seats:c.seats??0, contractEnd:c.contractEnd||null, mrr:c.mrr??0, health:c.health??0, status:c.status, csManager:c.csManager, contactPerson:c.contactPerson, contactPhone:c.contactPhone, contactEmail:c.contactEmail, lastActive:c.lastActive, notes:c.notes }),
+  rowToOpp: r => ({ id:r.id, customerId:r.customerId, name:r.name, amount:Number(r.amount||0), stage:r.stage, expectedCloseDate:r.expectedCloseDate, lossReason:r.lossReason, owner:r.owner, createdAt:r.created_at }),
+  oppToRow: o => ({ id:o.id, customerId:o.customerId, name:o.name, amount:o.amount??0, stage:o.stage||'初步接触', expectedCloseDate:o.expectedCloseDate||null, lossReason:o.lossReason||null, owner:o.owner, created_at:o.createdAt }),
+  rowToTicket: r => ({ id:r.id, customerId:r.customerId, priority:r.priority, status:r.status, source:r.source, identityRole:r.identityRole, problemDescription:r.problemDescription, impactScope:r.impactScope, confirmedFacts:r.confirmedFacts, attemptedSteps:r.attemptedSteps, pendingInfo:r.pendingInfo, emotionNotes:r.emotionNotes, suggestedActions:r.suggestedActions, suggestedTeam:r.suggestedTeam, createdAt:r.created_at, updatedAt:r.updated_at }),
+  ticketToRow: t => ({ id:t.id, customerId:t.customerId, priority:t.priority, status:t.status, source:t.source, identityRole:t.identityRole, problemDescription:t.problemDescription, impactScope:t.impactScope, confirmedFacts:t.confirmedFacts, attemptedSteps:t.attemptedSteps, pendingInfo:t.pendingInfo, emotionNotes:t.emotionNotes, suggestedActions:t.suggestedActions, suggestedTeam:t.suggestedTeam, created_at:t.createdAt, updated_at:t.updatedAt }),
+
+  async init(){
+    if(!window.supabase){ CLOUD.mode='offline'; CLOUD.detail='Supabase 客户端库加载失败（可能无网络），已切换本机缓存模式。'; updateDbStatus(); return false; }
+    CLOUD.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    try{
+      const { error } = await CLOUD.client.from('customers').select('id').limit(1);
+      if(error) throw error;
+      CLOUD.mode = 'online'; CLOUD.detail = '';
+      updateDbStatus();
+      return true;
+    }catch(e){
+      CLOUD.mode = 'offline';
+      CLOUD.detail = '无法连接共享数据库：' + (e.message || e) + '。当前为本机离线演示，数据不会同步。';
+      updateDbStatus();
+      return false;
+    }
+  },
+
+  async loadAll(){
+    const c = CLOUD.client;
+    const q = (table, order) => c.from(table).select('*').order(order, {ascending:true});
+    const [cu, op, tk, cv, ms] = await Promise.all([q('customers','id'), q('opportunities','id'), q('tickets','created_at'), q('conversations','started_at'), q('messages','id')]);
+    for(const r of [cu,op,tk,cv,ms]) if(r.error) throw r.error;
+    const sessions = {};
+    (cv.data||[]).forEach(r => { sessions[r.id] = { id:r.id, customerId:r.customerId, startedAt:r.started_at, messages:[] }; });
+    (ms.data||[]).forEach(r => {
+      const s = sessions[r.conversationId];
+      if(s) s.messages.push({ role:r.role, text:r.text, time:r.created_at, ...(r.meta||{}) });
+    });
+    return {
+      customers: (cu.data||[]).map(this.rowToCustomer),
+      opportunities: (op.data||[]).map(this.rowToOpp),
+      tickets: (tk.data||[]).map(this.rowToTicket),
+      chatSessions: Object.values(sessions)
+    };
+  },
+
+  async seedAll(data){
+    const c = CLOUD.client;
+    await this.upsertCore(data);
+    for(const s of (data.chatSessions||[])){
+      await c.from('conversations').upsert({ id:s.id, customerId:s.customerId, started_at:s.startedAt||new Date().toISOString() });
+      for(const m of (s.messages||[])){
+        await c.from('messages').insert({ conversationId:s.id, role:m.role, text:m.text, created_at:m.time, meta:m.showActions||m.draftUserText ? {showActions:m.showActions, draftUserText:m.draftUserText} : null });
+      }
+    }
+  },
+
+  async upsertCore(data){
+    const c = CLOUD.client;
+    // 必须按外键依赖顺序：customers → opportunities → tickets → conversations
+    if(data.customers?.length){
+      const { error } = await c.from('customers').upsert(data.customers.map(this.customerToRow));
+      if(error) throw error;
+    }
+    if(data.opportunities?.length){
+      const { error } = await c.from('opportunities').upsert(data.opportunities.map(this.oppToRow));
+      if(error) throw error;
+    }
+    if(data.tickets?.length){
+      const { error } = await c.from('tickets').upsert(data.tickets.map(this.ticketToRow));
+      if(error) throw error;
+    }
+    if(data.chatSessions?.length){
+      const { error } = await c.from('conversations').upsert(data.chatSessions.map(s => ({ id:s.id, customerId:s.customerId, started_at:s.startedAt||new Date().toISOString() })));
+      if(error) throw error;
+    }
+  },
+
+  async insertMessage(convId, m){
+    if(CLOUD.mode !== 'online') return;
+    const s = Store.data.chatSessions.find(x => x.id === convId);
+    try{
+      if(s) await CLOUD.client.from('conversations').upsert({ id:s.id, customerId:s.customerId, started_at:s.startedAt||new Date().toISOString() });
+      const { error } = await CLOUD.client.from('messages').insert({ conversationId:convId, role:m.role, text:m.text, created_at:m.time, meta:(m.showActions||m.draftUserText) ? {showActions:!!m.showActions, draftUserText:m.draftUserText||null} : null });
+      if(error) throw error;
+    }catch(e){ console.warn('消息同步失败：', e.message||e); }
+  },
+
+  async resetAll(data){
+    if(CLOUD.mode !== 'online') return;
+    const c = CLOUD.client;
+    await c.from('messages').delete().neq('id', -1);
+    await c.from('conversations').delete().neq('id', '');
+    await c.from('tickets').delete().neq('id', '');
+    await c.from('opportunities').delete().neq('id', '');
+    await c.from('customers').delete().neq('id', '');
+    await this.seedAll(data);
+  },
+
+  subscribe(onRemoteChange){
+    if(CLOUD.mode !== 'online') return;
+    if(CLOUD.channel){ try{ CLOUD.client.removeChannel(CLOUD.channel); }catch(e){} }
+    CLOUD.channel = CLOUD.client.channel('demo-sync')
+      .on('postgres_changes', { event:'*', schema:'public' }, () => onRemoteChange())
+      .subscribe();
+  }
+};
+
 const Store = {
   data: null,
-  load(){
+  syncTimer: null,
+  remoteTimer: null,
+  lastRemoteJSON: '',
+
+  loadLocal(){
     try{
       const raw = localStorage.getItem(STORE_KEY);
-      if(raw){ this.data = JSON.parse(raw); } else { this.reset(false); }
-    }catch(e){ this.reset(false); }
-    // 结构兜底
+      if(raw){ this.data = JSON.parse(raw); } else { this.data = JSON.parse(JSON.stringify(SEED)); }
+    }catch(e){ this.data = JSON.parse(JSON.stringify(SEED)); }
     this.data.customers = this.data.customers || [];
+    // 旧版本缓存无商机实体：空数组视为缺省，补入演示种子（demo 场景；upsert 幂等）
+    if(!Array.isArray(this.data.opportunities) || !this.data.opportunities.length) this.data.opportunities = JSON.parse(JSON.stringify(SEED.opportunities));
     this.data.tickets = this.data.tickets || [];
     this.data.chatSessions = this.data.chatSessions || [];
+    this.lastRemoteJSON = JSON.stringify(this.data);
   },
-  save(){ localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); },
+  saveLocal(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); }catch(e){} },
+  save(){
+    this.saveLocal();
+    if(CLOUD.mode !== 'online') return;
+    clearTimeout(this.syncTimer);
+    this.syncTimer = setTimeout(async () => {
+      try{ await Cloud.upsertCore(this.data); }
+      catch(e){ toast('云端同步失败：' + (e.message||e)); }
+    }, 400);
+  },
+  /* Realtime：远端变化 → 防抖重拉 → 数据有变化才重渲染（保护聊天输入） */
+  scheduleRemoteReload(){
+    if(this.remoteTimer) return;
+    this.remoteTimer = setTimeout(async () => {
+      this.remoteTimer = null;
+      try{
+        const remote = await Cloud.loadAll();
+        const merged = { version:1, ...remote };
+        const json = JSON.stringify(merged);
+        if(json === this.lastRemoteJSON) return;
+        this.data = merged;
+        this.lastRemoteJSON = json;
+        this.saveLocal();
+        const input = document.querySelector('#chatInput');
+        const draft = input ? input.value : '';
+        const focused = input && document.activeElement === input;
+        render();
+        if(draft){ const el = document.querySelector('#chatInput'); if(el){ el.value = draft; if(focused) el.focus(); } }
+      }catch(e){ /* 网络抖动时静默，下一事件重试 */ }
+    }, 600);
+  },
+  applyRemote(remote){
+    this.data = { version:1, ...remote };
+    this.lastRemoteJSON = JSON.stringify(this.data);
+    this.saveLocal();
+  },
+  async init(){
+    this.loadLocal();
+    render();
+    const online = await Cloud.init();
+    if(online){
+      try{
+        let remote = await Cloud.loadAll();
+        // 云端为空，或客户已在但工单缺失（初始化中断的半成品状态）→ 重新播种（upsert 幂等）
+        if(!remote.customers.length || (remote.customers.length && !remote.tickets.length && this.data.tickets.length)){
+          toast('首次初始化：正在把演示数据写入共享库…');
+          await Cloud.seedAll(this.data);
+          remote = await Cloud.loadAll();
+        } else {
+          // 云端已有数据但缺少本地种子中的商机（本版本新增实体 / 初始化中断残留）→ 补齐缺失项
+          const remoteOppIds = new Set(remote.opportunities.map(o=>o.id));
+          const missing = this.data.opportunities.filter(o=>!remoteOppIds.has(o.id));
+          if(missing.length){
+            await Cloud.upsertCore({ opportunities: missing });
+            remote = await Cloud.loadAll();
+          }
+        }
+        this.applyRemote(remote);
+        render();
+        Cloud.subscribe(() => Store.scheduleRemoteReload());
+      }catch(e){
+        CLOUD.mode = 'offline';
+        CLOUD.detail = '读取共享数据库失败：' + (e.message||e) + '。当前为本机离线演示。';
+        updateDbStatus();
+      }
+    }
+  },
+  async retryConnect(){
+    CLOUD.mode = 'connecting'; CLOUD.detail=''; updateDbStatus(); render();
+    await this.init();
+    toast(CLOUD.mode === 'online' ? '已连接共享数据库' : '仍无法连接，继续离线演示');
+  },
   reset(notify=true){
     this.data = JSON.parse(JSON.stringify(SEED));
-    this.save();
-    if(notify){ toast('已重置为演示数据'); render(); }
+    this.saveLocal();
+    if(CLOUD.mode === 'online'){
+      Cloud.resetAll(this.data).then(()=>{ if(notify){ toast('已重置共享演示数据'); render(); } })
+        .catch(e=>{ toast('云端重置失败：' + (e.message||e)); render(); });
+    } else if(notify){ toast('已重置为演示数据（本机）'); render(); }
+    this.lastRemoteJSON = JSON.stringify(this.data);
   },
   exportJSON(){
     const blob = new Blob([JSON.stringify(this.data, null, 2)], {type:'application/json'});
@@ -271,16 +498,20 @@ const Store = {
       try{
         const obj = JSON.parse(reader.result);
         if(!Array.isArray(obj.customers) || !Array.isArray(obj.tickets)) throw new Error('格式不符');
-        confirmModal('导入确认', `将用该文件覆盖当前全部数据（客户 ${obj.customers.length} 家、工单 ${obj.tickets.length} 张、会话 ${(obj.chatSessions||[]).length} 个）。此操作不可撤销，确定导入吗？`, () => {
-          this.data = { version: 1, customers: obj.customers, tickets: obj.tickets, chatSessions: obj.chatSessions || [] };
-          this.save(); toast('导入完成'); render();
+        confirmModal('导入确认', `将用该文件覆盖当前全部数据（客户 ${obj.customers.length} 家、商机 ${(obj.opportunities||[]).length} 条、工单 ${obj.tickets.length} 张、会话 ${(obj.chatSessions||[]).length} 个）${CLOUD.mode==='online'?'，并同步到共享数据库':''}。此操作不可撤销，确定导入吗？`, () => {
+          this.data = { version:1, customers:obj.customers, opportunities:obj.opportunities||[], tickets:obj.tickets, chatSessions:obj.chatSessions||[] };
+          this.saveLocal();
+          if(CLOUD.mode === 'online'){
+            Cloud.resetAll(this.data).then(()=>{ toast('导入完成并已同步'); render(); }).catch(e=>{ toast('导入本地完成，云端同步失败：'+(e.message||e)); render(); });
+          } else { toast('导入完成（本机）'); render(); }
         });
       }catch(e){ toast('导入失败：文件不是有效的备份 JSON'); }
     };
     reader.readAsText(file);
   },
   customer(id){ return this.data.customers.find(c => c.id === id); },
-  ticketsOf(cid){ return this.data.tickets.filter(t => t.customerId === cid); }
+  ticketsOf(cid){ return this.data.tickets.filter(t => t.customerId === cid); },
+  oppsOf(cid){ return (this.data.opportunities||[]).filter(o => o.customerId === cid); }
 };
 
 /* =====================================================
@@ -384,6 +615,131 @@ function ticketTable(tickets){
   </table></div>`;
 }
 
+/* 商机：五固定阶段与默认赢单率沿用 Skill glossary §3.2
+   初步接触 10% / 需求确认 30% / 方案报价 50% / 商务谈判 70% */
+const OPP_STAGES = ['初步接触','需求确认','方案报价','商务谈判','赢单','输单'];
+const OPP_WIN_RATE = { '初步接触':10, '需求确认':30, '方案报价':50, '商务谈判':70, '赢单':100, '输单':0 };
+const stageBadge = s => {
+  const color = s==='赢单' ? 'var(--ok)' : s==='输单' ? 'var(--muted)' : 'var(--accent)';
+  return `<span class="badge" style="background:${color==='var(--muted)'?'#EFEFF4':'#EAF3FE'};color:${color==='var(--muted)'?'var(--ink)':'var(--accent)'}">${s}</span>`;
+};
+function oppTable(opps){
+  return `<div class="card white tablewrap"><table>
+    <thead><tr><th>商机名称</th><th>金额（虚构）</th><th>阶段</th><th>默认赢单率</th><th>预计成交</th><th>负责人</th></tr></thead>
+    <tbody>${opps.length ? opps.map(o => `
+      <tr>
+        <td><strong>${esc(o.name)}</strong>${o.stage==='输单'&&o.lossReason?`<div class="sub">输单原因：${esc(o.lossReason)}</div>`:''}</td>
+        <td>¥ ${Number(o.amount).toLocaleString()}</td>
+        <td>${stageBadge(o.stage)}</td>
+        <td>${OPP_WIN_RATE[o.stage] ?? '—'}%</td>
+        <td class="tier">${o.expectedCloseDate || '待确认'}</td>
+        <td>${esc(o.owner||'—')}</td>
+      </tr>`).join('') : '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:24px">该客户暂无商机</td></tr>'}
+    </tbody></table></div>`;
+}
+function openOppForm(customerId){
+  const c = Store.customer(customerId);
+  $('#modalRoot').innerHTML = `
+  <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-h">新建商机</div>
+      <div class="modal-sub">阶段与默认赢单率规则沿用星衡 CRM 产品口径（五固定阶段；输单必须填写输单原因）。${c?`客户：${esc(c.name)}`:''}</div>
+      <div class="fieldblock"><label>商机名称 <em>*</em></label><input id="o_name" placeholder="如：2027 年度席位扩容"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
+        <div class="fieldblock"><label>商机金额（元）<em>*</em></label><input id="o_amount" type="number" min="0" placeholder="如 820000"></div>
+        <div class="fieldblock"><label>商机阶段</label>
+          <select id="o_stage" onchange="document.querySelector('#o_lossWrap').style.display = this.value==='输单'?'block':'none'">
+            ${OPP_STAGES.map(s=>`<option ${s==='初步接触'?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fieldblock"><label>预计成交日期</label><input id="o_date" type="date"></div>
+        <div class="fieldblock"><label>负责人（演示虚构人名）</label><input id="o_owner" placeholder="如：唐予安"></div>
+      </div>
+      <div class="fieldblock" id="o_lossWrap" style="display:none"><label>输单原因（输单必填）</label><input id="o_loss" placeholder="如：客户本期预算冻结"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn" onclick="saveOpp('${customerId}')">保存商机</button>
+      </div>
+    </div>
+  </div>`;
+}
+function saveOpp(customerId){
+  const name = $('#o_name').value.trim();
+  const amount = Number($('#o_amount').value || 0);
+  const stage = $('#o_stage').value;
+  if(!name){ toast('请填写商机名称'); return; }
+  if(!(amount > 0)){ toast('商机金额需大于 0'); return; }
+  if(stage === '输单' && !$('#o_loss').value.trim()){ toast('输单必须填写输单原因'); return; }
+  Store.data.opportunities.push({
+    id: 'o' + String(Date.now()).slice(-6),
+    customerId, name, amount, stage,
+    expectedCloseDate: $('#o_date').value || null,
+    lossReason: stage==='输单' ? $('#o_loss').value.trim() : null,
+    owner: $('#o_owner').value.trim() || '待确认',
+    createdAt: new Date().toISOString()
+  });
+  Store.save();
+  closeModal(); toast('商机已创建'); render();
+}
+
+function openCustomerEdit(cid){
+  const c = cid ? Store.customer(cid) : { id:'', name:'', industry:'', tier:'专业版', category:'普通', seats:0, contractEnd:'', mrr:0, health:60, status:'稳定', csManager:'', contactPerson:'', contactPhone:'', contactEmail:'', lastActive:new Date().toISOString(), notes:'' };
+  if(!c) return;
+  $('#modalRoot').innerHTML = `
+  <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-h">${cid ? '编辑客户资料' : '新建客户'}</div>
+      <div class="modal-sub">${cid ? '修改后将同步到共享演示库，所有访客可见。' : '新建后将同步到共享演示库，所有访客可见。'}</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
+        <div class="fieldblock"><label>公司名称</label><input id="e_name" value="${esc(c.name)}"></div>
+        <div class="fieldblock"><label>行业</label><input id="e_industry" value="${esc(c.industry)}"></div>
+        <div class="fieldblock"><label>版本</label><input id="e_tier" value="${esc(c.tier)}"></div>
+        <div class="fieldblock"><label>客户分级</label><input id="e_category" value="${esc(c.category)}"></div>
+        <div class="fieldblock"><label>席位数</label><input id="e_seats" type="number" value="${c.seats}"></div>
+        <div class="fieldblock"><label>合同到期</label><input id="e_contract" type="date" value="${c.contractEnd||''}"></div>
+        <div class="fieldblock"><label>月收入（虚构）</label><input id="e_mrr" type="number" value="${c.mrr}"></div>
+        <div class="fieldblock"><label>健康分（0-100）</label><input id="e_health" type="number" min="0" max="100" value="${c.health}"></div>
+        <div class="fieldblock"><label>客户状态</label>
+          <select id="e_status">${['稳定','风险','扩张'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select>
+        </div>
+        <div class="fieldblock"><label>负责 CSM</label><input id="e_csm" value="${esc(c.csManager)}"></div>
+        <div class="fieldblock"><label>联系人</label><input id="e_person" value="${esc(c.contactPerson)}"></div>
+        <div class="fieldblock"><label>联系电话（虚构）</label><input id="e_phone" value="${esc(c.contactPhone)}"></div>
+        <div class="fieldblock" style="grid-column:1/-1"><label>联系邮箱（虚构）</label><input id="e_email" value="${esc(c.contactEmail)}"></div>
+        <div class="fieldblock" style="grid-column:1/-1"><label>备注</label><textarea id="e_notes">${esc(c.notes)}</textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn" onclick="saveCustomerEdit('${cid||''}')">保存${cid?'修改':'并新建'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function saveCustomerEdit(cid){
+  let c = cid ? Store.customer(cid) : null;
+  if(!$('#e_name').value.trim()){ toast('公司名称不能为空'); return; }
+  const isNew = !c;
+  if(!c){ c = { id:'c' + String(Date.now()).slice(-6), lastActive:new Date().toISOString() }; Store.data.customers.push(c); }
+  Object.assign(c, {
+    name: $('#e_name').value.trim(),
+    industry: $('#e_industry').value.trim(),
+    tier: $('#e_tier').value.trim(),
+    category: $('#e_category').value.trim(),
+    seats: Number($('#e_seats').value||0),
+    contractEnd: $('#e_contract').value || null,
+    mrr: Number($('#e_mrr').value||0),
+    health: Math.max(0, Math.min(100, Number($('#e_health').value||0))),
+    status: $('#e_status').value,
+    csManager: $('#e_csm').value.trim(),
+    contactPerson: $('#e_person').value.trim(),
+    contactPhone: $('#e_phone').value.trim(),
+    contactEmail: $('#e_email').value.trim(),
+    notes: $('#e_notes').value.trim()
+  });
+  Store.save();
+  closeModal(); toast(isNew ? '客户已创建' : '客户资料已更新'); render();
+}
+
 /* =====================================================
  * 各视图
  * ===================================================*/
@@ -435,6 +791,7 @@ Views.customers = () => {
     <input type="search" id="cSearch" placeholder="搜索公司名称 / 联系人 / CSM…" oninput="renderCustomers()">
     <select id="cIndustry" onchange="renderCustomers()"><option value="">全部行业</option>${[...new Set(Store.data.customers.map(c=>c.industry))].map(i=>`<option>${esc(i)}</option>`).join('')}</select>
     <select id="cTier" onchange="renderCustomers()"><option value="">全部版本</option>${[...new Set(Store.data.customers.map(c=>c.tier))].map(i=>`<option>${esc(i)}</option>`).join('')}</select>
+    <button class="btn" onclick="openCustomerEdit()">新建客户</button>
   </div>
   <div id="custList"></div>`;
 };
@@ -485,6 +842,8 @@ Views.customer = (cid) => {
         <div class="info-row"><span class="info-label">最近活跃</span><span>${fmtDT(c.lastActive)}</span></div>
         <div class="info-row"><span class="info-label">备注</span><span>${esc(c.notes)}</span></div>
       </div>
+      <h2 class="section-h">商机（${Store.oppsOf(cid).length}）</h2>
+      ${oppTable(Store.oppsOf(cid))}
       <h2 class="section-h">关联工单（${ts.length}）</h2>
       ${ticketTable(ts)}
     </div>
@@ -504,6 +863,8 @@ Views.customer = (cid) => {
         <p style="font-weight:600;font-size:13px">快捷操作</p>
         <a class="btn sm" href="#/chat/${c.id}">发起 AI 客服会话</a>
         <button class="btn sm ghost" onclick="openTicketForm('${c.id}')">为该客户新建工单</button>
+        <button class="btn sm ghost" onclick="openOppForm('${c.id}')">新建商机</button>
+        <button class="btn sm ghost" onclick="openCustomerEdit('${c.id}')">编辑客户资料</button>
       </div>
     </div>
   </div>`;
@@ -525,7 +886,7 @@ Views.chat = (cid) => {
   }
   return `
   <h1 class="page-title">AI 在线客服</h1>
-  <p class="page-desc">按客户开展会话 · 消息保存在本地 · AgentService 当前适配器：UnavailableAdapter</p>
+  <p class="page-desc">按客户开展会话 · 消息实时存入共享演示库（离线时存本机）· AgentService 当前适配器：UnavailableAdapter</p>
   <div class="chat-layout">
     <aside class="session-list">
       <p style="font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px">会话（${Store.data.chatSessions.length}）</p>
@@ -585,7 +946,9 @@ async function sendChat(){
   if(!text) return;
   if(!currentSessionId){ toast('请先在左侧选择或新建客户会话'); return; }
   const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
-  s.messages.push({ role:'user', text, time:new Date().toISOString() });
+  const userMsg = { role:'user', text, time:new Date().toISOString() };
+  s.messages.push(userMsg);
+  Cloud.insertMessage(s.id, userMsg);
   input.value = '';
   // 先渲染用户消息与系统占位
   $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg system" id="pendingMsg"><div class="bubble">…</div><div class="meta">连接 AgentService</div></div>`;
@@ -597,6 +960,7 @@ async function sendChat(){
   if(res.escalate){ sysMsg.text += '\n\n（该会话已标记升级信号，建议转人工建单并按 P 级处理。）'; }
   sysMsg.draftUserText && (window.__chatDraft.lastUserText = sysMsg.draftUserText);
   s.messages.push(sysMsg);
+  Cloud.insertMessage(s.id, sysMsg);
   Store.save();
   $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('');
   // 会话列表小字刷新
@@ -733,10 +1097,12 @@ Views.analytics = () => {
   const riskCustomers = d.customers.filter(c=>c.status==='风险' || c.health < 50);
   const dist = (label, n, total, color) => `<div class="distrow"><span class="dist-label">${esc(label)}</span><div class="dist-bar"><i style="width:${total? (n/total*100):0}%;background:${color}"></i></div><span class="dist-num">${n}</span></div>`;
   const total = d.tickets.length;
+  const opps = d.opportunities || [];
+  const oppTotal = opps.length;
   const tColor = '#0071E3';
   const iTotal = d.customers.length;  return `
   <h1 class="page-title">运营管理后台</h1>
-  <p class="page-desc">全量虚构演示数据的聚合视图 · 数据来自本地 localStorage</p>
+  <p class="page-desc">全量虚构演示数据的聚合视图 · 数据源：${CLOUD.mode==='online'?'共享数据库（Supabase）实时同步':'本机缓存（离线模式，未同步）'}</p>
   <div class="grid kpi-grid">
     <div class="kpi"><div class="kpi-num">${d.customers.length}</div><div class="kpi-label">企业客户</div></div>
     <div class="kpi"><div class="kpi-num blue">${total}</div><div class="kpi-label">工单总量</div></div>
@@ -765,6 +1131,11 @@ Views.analytics = () => {
       <h2 class="section-h" style="margin-top:0">客户行业分布</h2>
       ${industries.map(i=>dist(i, d.customers.filter(c=>c.industry===i).length, iTotal, tColor)).join('')}
     </div>
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">商机阶段分布（五固定阶段）</h2>
+      ${OPP_STAGES.map(s=>dist(s, opps.filter(o=>o.stage===s).length, oppTotal, tColor)).join('')}
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">默认赢单率：初步接触 10% / 需求确认 30% / 方案报价 50% / 商务谈判 70%（沿用产品口径）</p>
+    </div>
   </div>
   <h2 class="section-h">需重点关注的客户（健康分 &lt; 50 或状态为风险）</h2>
   ${riskCustomers.length ? `<div class="card white tablewrap"><table>
@@ -782,8 +1153,9 @@ Views.analytics = () => {
   <div class="card white" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
     <button class="btn" onclick="Store.exportJSON()">导出 JSON 备份</button>
     <label class="btn ghost" style="display:inline-block">导入 JSON 备份<input type="file" accept="application/json" style="display:none" onchange="if(this.files[0])Store.importJSON(this.files[0])"></label>
-    <button class="btn danger" onclick="confirmModal('重置演示数据','将清空您在本地的全部修改（含会话与工单），恢复到初始演示数据。确定继续吗？',()=>Store.reset())">重置演示数据</button>
-    <span class="tier" style="margin-left:8px">localStorage 键：xingheng_cs_center_v1</span>
+    <button class="btn ghost" onclick="Store.retryConnect()">重新连接共享库</button>
+    <button class="btn danger" onclick="confirmModal('重置演示数据','将清空共享库与本地缓存的全部修改（含会话、商机与工单），恢复到初始演示数据。确定继续吗？',()=>Store.reset())">重置演示数据</button>
+    <span class="tier" style="margin-left:8px">存储：${CLOUD.mode==='online'?'Supabase 共享库 + 本机缓存':'仅本机缓存（未同步）'}</span>
   </div>`;
 };
 
@@ -883,10 +1255,9 @@ function saveTicket(){
 }
 
 /* =====================================================
- * 启动
+ * 启动：先渲染本机缓存（秒开），再连接共享库并水合
  * ===================================================*/
-Store.load();
-render();
+Store.init();
 </script>
 </body>
 </html>
