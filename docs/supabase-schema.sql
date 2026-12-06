@@ -117,3 +117,11 @@ alter publication supabase_realtime add table public.opportunities;
 alter publication supabase_realtime add table public.tickets;
 alter publication supabase_realtime add table public.conversations;
 alter publication supabase_realtime add table public.messages;
+
+-- ============ 升级 v2（2026-12-06，详见 supabase-upgrade-v2.sql） ============
+-- 支持全局客服会话与免关联客户的快捷建单；全部为 additive 操作
+alter table public.conversations alter column "customerId" drop not null;
+alter table public.tickets alter column "customerId" drop not null;
+alter table public.tickets add column if not exists "title" text;
+alter table public.tickets add column if not exists "problemType" text;
+alter table public.tickets add column if not exists "owner" text;
