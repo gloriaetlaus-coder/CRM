@@ -3,8 +3,6 @@
 // 安全：DeepSeek API Key 只从环境变量（Supabase Secrets）读取，绝不出现在前端/仓库
 // 知识：星衡 CRM 客户成功助手 Skill 四件套随函数部署（虚构演示内容）
 
-import { readTextFile } from "https://deno.land/std@0.224.0/io/read_text_file.ts";
-
 const KNOWLEDGE_DIR = new URL("./knowledge/", import.meta.url).pathname;
 const MAX_HISTORY = 8;          // 多轮上下文：最多带最近 8 条消息
 const MAX_OUTPUT_TOKENS = 1024;  // 成本控制：单次回复上限
@@ -26,9 +24,9 @@ async function loadKnowledge(): Promise<string> {
   const parts: string[] = [];
   for (const f of files) {
     try {
-      parts.push(await readTextFile(KNOWLEDGE_DIR + f));
+      // Deno Deploy/Supabase Edge Runtime：直接用标准 API 读取随函数部署的静态文件
+      parts.push(await (await fetch(new URL("./knowledge/" + f, import.meta.url))).text());
     } catch (e) {
-      // 知识文件缺失时继续（降级为无知识作答会违反诚实原则，此处直接报错给前端）
       console.error(`knowledge file missing: ${f}`);
     }
   }
