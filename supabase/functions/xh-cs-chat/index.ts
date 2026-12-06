@@ -92,7 +92,7 @@ function buildCustomerContextBlock(ci: Record<string, unknown> | undefined): str
   const s = (v: unknown, n = 60): string => String(v ?? "").slice(0, n).replace(/[\n\r]/g, " ");
   const lines: string[] = [];
   lines.push("【会话模式】当前会话已关联客户（下述资料由 CRM 提供，仅供理解问题，回答口径仍以知识库为唯一依据）：");
-  lines.push(`客户：${s(ci.name, 40)}（编号 ${s(ci.id, 20)}）｜行业 ${s(ci.industry)}｜等级 ${s(ci.tier)}｜席位 ${s(ci.seats, 10)}｜状态 ${s(ci.status, 20)}｜联系人 ${s(ci.contactPerson, 30)}`);
+  lines.push(`客户：${s(ci.name, 40)}（编号 ${s(ci.id, 20)}）｜行业 ${s(ci.industry)}｜等级 ${s(ci.tier)}｜合同授权账号 ${s(ci.seats, 10)} 个｜状态 ${s(ci.status, 20)}｜联系人 ${s(ci.contactPerson, 30)}`);
   const opps = Array.isArray(ci.opportunities) ? ci.opportunities.slice(0, 5) : [];
   if (opps.length) lines.push("在途商机：" + opps.map((o) => { const x = o as Record<string, unknown>; return `${s(x.name, 40)}（${s(x.stage, 12)}，参考金额 ${s(x.amount, 12)}）`; }).join("；"));
   const tks = Array.isArray(ci.tickets) ? ci.tickets.slice(0, 5) : [];
