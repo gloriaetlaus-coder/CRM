@@ -351,7 +351,23 @@ const STORE_KEY = 'xingheng_cs_center_v1';
 const SUPABASE_URL = (window.XH_CONFIG && window.XH_CONFIG.supabaseUrl) || '';
 const SUPABASE_KEY = (window.XH_CONFIG && window.XH_CONFIG.supabaseKey) || '';
 
-const CLOUD = { client:null, mode:'connecting', detail:'', channel:null, globalSessionBlocked:false, ticketColsBlocked:false };
+const CLOUD = {
+  client:null, mode:'connecting', detail:'', channel:null,
+  globalSessionBlocked:false, ticketColsBlocked:false,
+  /* 共享库能力探测结果持久化：刷新后诊断信息仍如实 */
+  setCaps(k, v){
+    this[k] = v;
+    try{ const caps = JSON.parse(localStorage.getItem('xh_db_caps')) || {}; caps[k] = v; localStorage.setItem('xh_db_caps', JSON.stringify(caps)); }catch(e){}
+  },
+  loadCaps(){
+    try{
+      const caps = JSON.parse(localStorage.getItem('xh_db_caps')) || {};
+      if(typeof caps.globalSessionBlocked === 'boolean') this.globalSessionBlocked = caps.globalSessionBlocked;
+      if(typeof caps.ticketColsBlocked === 'boolean') this.ticketColsBlocked = caps.ticketColsBlocked;
+    }catch(e){}
+  }
+};
+CLOUD.loadCaps();
 
 function updateDbStatus(){
   const dot = $('#dbDot'), text = $('#dbStatusText'), detail = $('#dbDetail');
@@ -511,7 +527,7 @@ const Cloud = {
       if(error) throw error;
     }catch(e){
       console.warn('消息同步失败：', e.message||e);
-      if(s && !s.customerId) CLOUD.globalSessionBlocked = true; // 全局会话暂不可同步，仅本机保存
+      if(s && !s.customerId) this.setCaps('globalSessionBlocked', true); // 全局会话暂不可同步，仅本机保存
     }
   },
 
