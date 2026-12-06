@@ -33,6 +33,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav a{padding:6px 13px;border-radius:8px;color:var(--ink);font-size:14px;white-space:nowrap}
+.nav a{position:relative}
+.nav-badge{display:none;position:absolute;top:1px;right:0;min-width:16px;height:16px;border-radius:8px;background:var(--p1);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;padding:0 4px}
+.nav-badge.show{display:inline-block}
+.upd-chip{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:1px 7px;white-space:nowrap;vertical-align:middle;margin-left:6px;opacity:.9}
+.upd-del-note{font-size:12.5px;color:var(--p2);background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;padding:8px 14px;margin:0 0 12px}
 .nav a:hover{color:var(--accent)}
 .nav a.active{color:var(--accent);background:#EAF3FE}
 .ai-status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap;cursor:help;position:relative}
@@ -547,9 +552,14 @@ const Store = {
     this.data.tickets = this.data.tickets || [];
     this.data.chatSessions = this.data.chatSessions || [];
     this.lastRemoteJSON = JSON.stringify(this.data);
+    this.syncShadow();
   },
+  /* 影子副本：最近一次呈现给用户的完整数据，用于识别「你」的本地改动 */
+  __shadow: null,
+  syncShadow(){ try{ this.__shadow = JSON.parse(JSON.stringify(this.data)); }catch(e){ this.__shadow = null; } },
   saveLocal(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); }catch(e){} },
   save(){
+    try{ UpdateTracker.onLocalChange(this.__shadow, this.data); this.syncShadow(); }catch(e){} // 识别「你」的本地改动
     this.saveLocal();
     if(CLOUD.mode !== 'online') return;
     clearTimeout(this.syncTimer);
@@ -558,19 +568,40 @@ const Store = {
       catch(e){ toast('云端同步失败：' + (e.message||e)); }
     }, 400);
   },
-  /* Realtime：远端变化 → 防抖重拉 → 数据有变化才重渲染（保护聊天输入） */
+  /* 远端合并：以远端为准；仅本机持有且从未入库的行（如共享库未升级时的免关联工单/全局会话）保留；
+     最近曾经在远端但已消失的行视为他人删除，不保留 */
+  knownRemoteIds: null,
+  mergeRemote(remote){
+    if(!this.knownRemoteIds) this.knownRemoteIds = {};
+    for(const t of ['customers','opportunities','tickets']){
+      const remoteIds = new Set((remote[t]||[]).map(r => r.id));
+      const prevKnown = this.knownRemoteIds[t] || new Set();
+      const localOnly = ((this.data && this.data[t]) || []).filter(r => !remoteIds.has(r.id) && !prevKnown.has(r.id));
+      remote[t] = (remote[t]||[]).concat(localOnly);
+      this.knownRemoteIds[t] = remoteIds;
+    }
+    const remoteIds = new Set((remote.chatSessions||[]).map(s => s.id));
+    const prevKnown = this.knownRemoteIds.chatSessions || new Set();
+    const localOnly = ((this.data && this.data.chatSessions) || []).filter(s => !remoteIds.has(s.id) && !prevKnown.has(s.id));
+    remote.chatSessions = (remote.chatSessions||[]).concat(localOnly);
+    this.knownRemoteIds.chatSessions = remoteIds;
+    return remote;
+  },
+  /* Realtime：远端变化 → 防抖重拉 → 逐行 diff 记录更新提醒 → 合并本机未同步行 → 有变化才重渲染（保护聊天输入） */
   scheduleRemoteReload(){
     if(this.remoteTimer) return;
     this.remoteTimer = setTimeout(async () => {
       this.remoteTimer = null;
       try{
         const remote = await Cloud.loadAll();
-        const merged = { version:1, ...remote };
-        const json = JSON.stringify(merged);
+        UpdateTracker.diff(this.data, remote);
+        const merged = this.mergeRemote(remote);
+        const json = JSON.stringify({ version:1, ...merged });
         if(json === this.lastRemoteJSON) return;
-        this.data = merged;
+        this.data = { version:1, ...merged };
         this.lastRemoteJSON = json;
         this.saveLocal();
+        this.syncShadow();
         const input = document.querySelector('#chatInput');
         const draft = input ? input.value : '';
         const focused = input && document.activeElement === input;
@@ -583,6 +614,7 @@ const Store = {
     this.data = { version:1, ...remote };
     this.lastRemoteJSON = JSON.stringify(this.data);
     this.saveLocal();
+    this.syncShadow();
   },
   async init(){
     this.loadLocal();
@@ -605,7 +637,7 @@ const Store = {
             remote = await Cloud.loadAll();
           }
         }
-        this.applyRemote(remote);
+        this.applyRemote(this.mergeRemote(remote));
         render();
         Cloud.subscribe(() => Store.scheduleRemoteReload());
       }catch(e){
@@ -623,6 +655,9 @@ const Store = {
   reset(notify=true){
     this.data = JSON.parse(JSON.stringify(SEED));
     this.saveLocal();
+    try{ UpdateTracker.clear(); }catch(e){}
+    this.knownRemoteIds = null;
+    this.syncShadow();
     if(CLOUD.mode === 'online'){
       Cloud.resetAll(this.data).then(()=>{ if(notify){ toast('已重置共享演示数据'); render(); } })
         .catch(e=>{ toast('云端重置失败：' + (e.message||e)); render(); });
@@ -646,6 +681,9 @@ const Store = {
         confirmModal('导入确认', `将用该文件覆盖当前全部数据（客户 ${obj.customers.length} 家、商机 ${(obj.opportunities||[]).length} 条、工单 ${obj.tickets.length} 张、会话 ${(obj.chatSessions||[]).length} 个）${CLOUD.mode==='online'?'，并同步到共享数据库':''}。此操作不可撤销，确定导入吗？`, () => {
           this.data = { version:1, customers:obj.customers, opportunities:obj.opportunities||[], tickets:obj.tickets, chatSessions:obj.chatSessions||[] };
           this.saveLocal();
+          try{ UpdateTracker.clear(); }catch(e){}
+          this.knownRemoteIds = null;
+          this.syncShadow();
           if(CLOUD.mode === 'online'){
             Cloud.resetAll(this.data).then(()=>{ toast('导入完成并已同步'); render(); }).catch(e=>{ toast('导入本地完成，云端同步失败：'+(e.message||e)); render(); });
           } else { toast('导入完成（本机）'); render(); }
@@ -747,6 +785,126 @@ const AgentService = {
 };
 
 /* =====================================================
+ * 业务更新提醒（UpdateTracker）
+ * 原理：Realtime 远端变化 → 与本机状态逐行 diff；
+ * 行内容与本机最近一次保存的快照一致 = 自己的回声，记为「你」；
+ * 否则记为「访客」。初始加载/刷新只建基线不产生提醒；
+ * 未同步入库的本机行（如共享库未升级时的免关联工单）不会被误报，也不会丢失。
+ * ===================================================*/
+const UpdateTracker = {
+  KEY: 'xh_updates', SEEN_KEY: 'xh_seen', MAX: 100, FRESH_MS: 7*24*3600*1000,
+  cache: null,
+  init(){
+    try{ this.cache = JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){ this.cache = []; }
+    this.trim(); this.save();
+  },
+  save(){ try{ localStorage.setItem(this.KEY, JSON.stringify(this.cache)); }catch(e){} },
+  clear(){ this.cache = []; this.save(); updateNavBadges(); },
+  seen(){ try{ return JSON.parse(localStorage.getItem(this.SEEN_KEY)) || {}; }catch(e){ return {}; } },
+  markSeen(table){ const s = this.seen(); s[table] = Date.now(); try{ localStorage.setItem(this.SEEN_KEY, JSON.stringify(s)); }catch(e){} },
+  canon(table, row){
+    const o = { ...row };
+    /* 工单表未升级时，新字段不会回传云端，比较时需忽略，避免把自己的改动误标为访客 */
+    if(table === 'tickets' && typeof CLOUD !== 'undefined' && CLOUD.ticketColsBlocked){ delete o.title; delete o.problemType; delete o.owner; }
+    return JSON.stringify(o, Object.keys(o).sort());
+  },
+  /* 本机改动（走 Store.save 的业务操作）：与影子副本逐行比对，记为「你」。
+     影子副本 = 最近一次呈现给用户的完整数据，刷新/远端合并后重建 */
+  onLocalChange(prevShadow, next){
+    if(!prevShadow || !next) return;
+    let changed = false;
+    for(const table of ['customers','opportunities','tickets']){
+      const prevMap = new Map(((prevShadow[table]) || []).map(r => [r.id, r]));
+      for(const row of (next[table] || [])){
+        const before = prevMap.get(row.id);
+        if(!before || this.canon(table, before) !== this.canon(table, row)){
+          this.push({ table, id: row.id, by: 'own', at: Date.now(), op: before ? 'update' : 'new' });
+          changed = true;
+        }
+      }
+    }
+    if(changed) this.save();
+  },
+  diff(prev, next){
+    /* 远端与本机差异（Realtime 重拉时）：记为「访客」；自己的改动此时已在本地，不会产生差异 */
+    if(!prev || !next) return;
+    let changed = false;
+    for(const table of ['customers','opportunities','tickets']){
+      const prevMap = new Map(((prev[table]) || []).map(r => [r.id, r]));
+      const nextRows = next[table] || [];
+      for(const row of nextRows){
+        const c = this.canon(table, row);
+        const before = prevMap.get(row.id);
+        const isNew = !before;
+        const isChanged = !before || this.canon(table, before) !== c;
+        if(!isNew && !isChanged) continue;
+        this.push({ table, id: row.id, by: 'other', at: Date.now(), op: isNew ? 'new' : 'update' });
+        changed = true;
+      }
+      const knownRemote = (Store.knownRemoteIds && Store.knownRemoteIds[table]) || new Set();
+      for(const id of prevMap.keys()){
+        /* 仅「曾同步入库、如今从远端消失」的行才算删除；本机未入库行不算 */
+        if(!nextRows.some(r => r.id === id) && knownRemote.has(id)){
+          this.push({ table, id, by: 'other', at: Date.now(), op: 'delete' });
+          changed = true;
+        }
+      }
+    }
+    if(changed) this.save();
+  },
+  push(e){
+    /* 同一行新事件覆盖旧事件（删除事件除外） */
+    this.cache = this.cache.filter(x => !(x.table === e.table && x.id === e.id));
+    this.cache.unshift(e);
+    this.trim();
+    updateNavBadges();
+  },
+  trim(){
+    const cut = Date.now() - this.FRESH_MS;
+    this.cache = this.cache.filter(e => e.at > cut);
+    while(this.cache.length > this.MAX) this.cache.pop();
+  },
+  unseenCount(table){
+    const s = (this.seen()[table] || 0);
+    return this.cache.filter(e => e.table === table && e.by === 'other' && e.at > s).length;
+  },
+  latestFor(table, id){ return this.cache.find(e => e.table === table && e.id === id) || null; },
+  relTime(at){
+    const d = Date.now() - at;
+    if(d < 60000) return '刚刚';
+    if(d < 3600000) return Math.floor(d/60000) + ' 分钟前';
+    if(d < 86400000) return Math.floor(d/3600000) + ' 小时前';
+    return Math.floor(d/86400000) + ' 天前';
+  },
+  chipFor(table, id){
+    const e = this.latestFor(table, id);
+    if(!e || e.op === 'delete') return '';
+    const who = e.by === 'own' ? '你' : '访客';
+    const color = e.by === 'own' ? 'var(--ok)' : 'var(--accent)';
+    const text = (e.op === 'new' ? '新记录' : '已更新') + '·' + who + '·' + this.relTime(e.at);
+    return `<span class="upd-chip" style="color:${color};border:1px solid currentColor" title="${who}的${e.op==='new'?'新增':'修改'} · ${fmtDT(new Date(e.at).toISOString())}">${text}</span>`;
+  },
+  deletedNotice(table){
+    const label = { tickets:'工单', customers:'客户', opportunities:'商机' }[table];
+    const dels = this.cache.filter(e => e.table === table && e.op === 'delete' && e.by === 'other');
+    if(!dels.length) return '';
+    return `<div class="upd-del-note">其他访客近期删除了 ${dels.length} 条${label}记录（最近 ${this.relTime(dels[0].at)}），列表已同步。</div>`;
+  }
+};
+function updateNavBadges(){
+  const c = $('#navBadgeCustomers'), t = $('#navBadgeTickets');
+  const cc = UpdateTracker.unseenCount('customers') + UpdateTracker.unseenCount('opportunities');
+  const tc = UpdateTracker.unseenCount('tickets');
+  [[c, cc], [t, tc]].forEach(([el, n]) => {
+    if(!el) return;
+    el.textContent = n > 9 ? '9+' : String(n);
+    el.title = n ? `有 ${n} 条其他访客的更新，点击查看` : '';
+    el.classList.toggle('show', n > 0);
+  });
+}
+UpdateTracker.init();
+
+/* =====================================================
  * 路由与视图
  * ===================================================*/
 const NAV = [
@@ -764,10 +922,17 @@ function parseHash(){
 function setActiveNav(view){
   const map = { dashboard:'dashboard', customers:'customers', customer:'customers', chat:'chat', tickets:'tickets', ticket:'tickets', analytics:'analytics' };
   const cur = map[view] || 'dashboard';
-  $('#nav').innerHTML = NAV.map(n => `<a href="${n.hash}" class="${n.hash.slice(2)===cur?'active':''}">${n.label}</a>`).join('');
+  $('#nav').innerHTML = NAV.map(n => {
+    const badgeId = n.hash === '#/customers' ? 'navBadgeCustomers' : n.hash === '#/tickets' ? 'navBadgeTickets' : '';
+    return `<a href="${n.hash}" class="${n.hash.slice(2)===cur?'active':''}">${n.label}${badgeId ? `<span class="nav-badge" id="${badgeId}"></span>` : ''}</a>`;
+  }).join('');
+  updateNavBadges();
 }
 function render(){
   const { view, param } = parseHash();
+  /* 进入对应模块即视为已读该模块的更新提醒（仅清除角标，记录上的标记保留） */
+  if(view === 'customers' || view === 'customer'){ UpdateTracker.markSeen('customers'); UpdateTracker.markSeen('opportunities'); }
+  if(view === 'tickets' || view === 'ticket'){ UpdateTracker.markSeen('tickets'); }
   setActiveNav(view);
   let target = view, arg = param;
   if(view === 'customers' && param){ target = 'customer'; }
@@ -792,7 +957,7 @@ function ticketRow(t){
   const c = t.customerId ? Store.customer(t.customerId) : null;
   const mainText = t.title ? `<strong>${esc(t.title)}</strong>${t.problemDescription && t.problemDescription !== t.title ? `<div class="sub">${esc(String(t.problemDescription).slice(0,50))}</div>` : ''}` : esc(t.problemDescription);
   return `<tr class="clickable" onclick="location.hash='#/tickets/${t.id}'">
-    <td data-label="工单号"><strong>${esc(t.id)}</strong><div class="sub">${fmtDT(t.createdAt)}</div></td>
+    <td data-label="工单号"><strong>${esc(t.id)}</strong><div class="sub">${fmtDT(t.createdAt)}</div>${UpdateTracker.chipFor('tickets', t.id)}</td>
     <td data-label="客户">${esc(c ? c.name : (t.customerId ? '（未知客户）' : '未关联客户'))}</td>
     <td data-label="优先级">${prioBadge(t.priority)}</td>
     <td data-label="状态">${statusBadge(t.status)}</td>
@@ -820,7 +985,7 @@ function oppTable(opps){
     <thead><tr><th>商机名称</th><th>金额（虚构）</th><th>阶段</th><th>默认赢单率</th><th>预计成交</th><th>负责人</th></tr></thead>
     <tbody>${opps.length ? opps.map(o => `
       <tr>
-        <td data-label="商机名称" class="t-full"><strong>${esc(o.name)}</strong>${o.stage==='输单'&&o.lossReason?`<div class="sub">输单原因：${esc(o.lossReason)}</div>`:''}</td>
+        <td data-label="商机名称" class="t-full"><strong>${esc(o.name)}</strong>${UpdateTracker.chipFor('opportunities', o.id)}${o.stage==='输单'&&o.lossReason?`<div class="sub">输单原因：${esc(o.lossReason)}</div>`:''}</td>
         <td data-label="商机金额">¥ ${Number(o.amount).toLocaleString()}</td>
         <td data-label="阶段">${stageBadge(o.stage)}</td>
         <td data-label="默认赢单率">${OPP_WIN_RATE[o.stage] ?? '—'}%</td>
@@ -985,6 +1150,7 @@ Views.customers = () => {
     <select id="cTier" onchange="renderCustomers()"><option value="">全部版本</option>${[...new Set(Store.data.customers.map(c=>c.tier))].map(i=>`<option>${esc(i)}</option>`).join('')}</select>
     <button class="btn" onclick="openCustomerEdit()">新建客户</button>
   </div>
+  ${UpdateTracker.deletedNotice('customers')}
   <div id="custList"></div>`;
 };
 function renderCustomers(){
@@ -1000,7 +1166,7 @@ function renderCustomers(){
     <thead><tr><th>公司名称</th><th>行业</th><th>版本 / 席位</th><th>客户分级</th><th>健康分</th><th>客户状态</th><th>CSM</th><th>最近活跃</th></tr></thead>
     <tbody>${list.length ? list.map(c => `
       <tr class="clickable" onclick="location.hash='#/customers/${c.id}'">
-        <td data-label="公司 / 联系人"><strong>${esc(c.name)}</strong><div class="sub">${esc(c.contactPerson)} · ${esc(c.contactPhone)}</div></td>
+        <td data-label="公司 / 联系人"><strong>${esc(c.name)}</strong>${UpdateTracker.chipFor('customers', c.id)}<div class="sub">${esc(c.contactPerson)} · ${esc(c.contactPhone)}</div></td>
         <td data-label="行业">${esc(c.industry)}</td>
         <td data-label="版本 / 席位"><div>${esc(c.tier)}</div><div class="sub">${c.seats} 席</div></td>
         <td data-label="客户分级">${esc(c.category)}</td>
@@ -1035,6 +1201,7 @@ Views.customer = (cid) => {
         <div class="info-row"><span class="info-label">备注</span><span>${esc(c.notes)}</span></div>
       </div>
       <h2 class="section-h">商机（${Store.oppsOf(cid).length}）</h2>
+      ${UpdateTracker.deletedNotice('opportunities')}
       ${oppTable(Store.oppsOf(cid))}
       <h2 class="section-h">关联工单（${ts.length}）</h2>
       ${ticketTable(ts)}
@@ -1255,6 +1422,7 @@ Views.tickets = () => {
     </select>
     <button class="btn" onclick="openTicketForm()">新建工单</button>
   </div>
+  ${UpdateTracker.deletedNotice('tickets')}
   <div id="ticketList"></div>`;
 };
 function renderTicketList(){
@@ -1283,6 +1451,7 @@ Views.ticket = (tid) => {
   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px">
     <h1 class="page-title" style="margin:0">${esc(t.id)}</h1>
     ${prioBadge(t.priority)} ${statusBadge(t.status)}
+    ${UpdateTracker.chipFor('tickets', t.id)}
   </div>
   <p class="page-desc">${c ? `<a href="#/customers/${t.customerId}">${esc(c.name)}</a>` : '<span style="color:var(--muted)">未关联客户</span>'} · 创建于 ${fmtDT(t.createdAt)} · 更新于 ${fmtDT(t.updatedAt)} · 来源：${t.source==='ai-session'?'AI 会话（工单向导预填）':t.source==='quick'?'快捷建单':'手动创建'}</p>
   <div class="detail-grid">
