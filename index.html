@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>星衡 CRM 客户成功中心 · 虚构演示</title>
+<link rel="icon" href="icons/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFFFFF">
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -23,7 +28,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .topbar-inner{max-width:1200px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:20px}
 .logo{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;white-space:nowrap}
-.logo svg{flex:none}
+.logo svg,.logo img{flex:none}
 .demo-badge{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 7px;white-space:nowrap}
 .nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
@@ -212,7 +217,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 5.9L21 9.3l-4.6 4.3L17.8 21 12 17.6 6.2 21l1.4-7.4L3 9.3l6.6-1.4L12 2z" fill="#0071E3"/></svg>
+      <img src="icons/icon-192.png" alt="星衡 CRM" width="24" height="24" style="display:block">
       <span class="lname">星衡 CRM 客户成功中心</span>
       <span class="demo-badge">虚构演示</span>
     </div>
