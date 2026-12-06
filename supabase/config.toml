@@ -1,0 +1,9 @@
+project_id = "enhpgatmbjvfxkyngkim"
+
+[functions.xh-cs-chat]
+verify_jwt = false
+# 声明随函数一起打包的静态资源（路径相对于 supabase/ 目录）
+static_files = ["functions/xh-cs-chat/knowledge/*"]
+
+[functions.xh-cs-chat.env]
+# 密钥不在此文件；DEEPSEEK_API_KEY 由 Supabase 控制台 Secrets 管理
