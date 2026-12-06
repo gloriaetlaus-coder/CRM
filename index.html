@@ -105,6 +105,13 @@ td .sub{font-size:12px;color:var(--muted)}
 .chat-panel{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;height:100%}
 .chat-head{padding:13px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
 .chat-warn{background:var(--warn-bg);border-bottom:1px solid var(--warn-border);color:var(--warn-ink);font-size:12.5px;padding:9px 18px;line-height:1.5}
+.ctx-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 18px;border-bottom:1px solid var(--border);background:#fff;font-size:12.5px}
+.ctx-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:3px 10px;color:var(--ink)}
+.ctx-chip b{font-weight:600}
+.ctx-meta{color:var(--muted)}
+.ctx-clear{font-size:12.5px;color:var(--muted);text-decoration:underline;padding:0;min-height:0}
+.ctx-clear:hover{color:var(--ink)}
+.ctx-bind{border:1px dashed var(--border);border-radius:8px;padding:4px 10px;font-size:12.5px;color:var(--muted);background:#fff;max-width:280px}
 .chat-warn strong{font-weight:700}
 .chat-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;background:#FAFAFC}
 .msg{max-width:76%;display:flex;flex-direction:column}
@@ -190,6 +197,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
   .session-item{padding:12px 12px}
   .chat-panel{height:calc(100vh - 300px);min-height:420px}
   .chat-head{padding:12px 14px}
+  .ctx-bar{padding:10px 14px}
   .chat-warn{padding:10px 14px;font-size:12px}
   .chat-messages{padding:14px 12px}
   .msg{max-width:88%}
@@ -336,7 +344,7 @@ const STORE_KEY = 'xingheng_cs_center_v1';
 const SUPABASE_URL = (window.XH_CONFIG && window.XH_CONFIG.supabaseUrl) || '';
 const SUPABASE_KEY = (window.XH_CONFIG && window.XH_CONFIG.supabaseKey) || '';
 
-const CLOUD = { client:null, mode:'connecting', detail:'', channel:null };
+const CLOUD = { client:null, mode:'connecting', detail:'', channel:null, globalSessionBlocked:false };
 
 function updateDbStatus(){
   const dot = $('#dbDot'), text = $('#dbStatusText'), detail = $('#dbDetail');
@@ -471,8 +479,15 @@ const Cloud = {
       if(error) throw error;
     }
     if(data.chatSessions?.length){
-      const { error } = await c.from('conversations').upsert(data.chatSessions.map(s => ({ id:s.id, customerId:s.customerId, started_at:s.startedAt||new Date().toISOString() })));
-      if(error) throw error;
+      const rows = data.chatSessions.map(s => ({ id:s.id, customerId:s.customerId, started_at:s.startedAt||new Date().toISOString() }));
+      let { error } = await c.from('conversations').upsert(rows);
+      if(error && rows.some(r => !r.customerId)){
+        // 共享库尚未支持「全局会话」（customerId 非空约束未放开）：退化为仅同步客户会话，全局会话稳妥保存在本机
+        const custRows = rows.filter(r => r.customerId);
+        if(custRows.length){ const r2 = await c.from('conversations').upsert(custRows); if(r2.error) throw r2.error; }
+        CLOUD.globalSessionBlocked = true;
+      } else if(error){ throw error; }
+      else { CLOUD.globalSessionBlocked = false; }
     }
   },
 
@@ -483,7 +498,10 @@ const Cloud = {
       if(s) await CLOUD.client.from('conversations').upsert({ id:s.id, customerId:s.customerId, started_at:s.startedAt||new Date().toISOString() });
       const { error } = await CLOUD.client.from('messages').insert({ conversationId:convId, role:m.role, text:m.text, created_at:m.time, meta:(m.showActions||m.draftUserText) ? {showActions:!!m.showActions, draftUserText:m.draftUserText||null} : null });
       if(error) throw error;
-    }catch(e){ console.warn('消息同步失败：', e.message||e); }
+    }catch(e){
+      console.warn('消息同步失败：', e.message||e);
+      if(s && !s.customerId) CLOUD.globalSessionBlocked = true; // 全局会话暂不可同步，仅本机保存
+    }
   },
 
   async resetAll(data){
@@ -678,7 +696,9 @@ registerAdapter('EdgeAdapter', {
     const history = (context && context.history) || [];
     const payload = {
       messages: history.slice(-8).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
-      model: (window.XH_CONFIG && window.XH_CONFIG.model) || 'deepseek-flash'
+      model: (window.XH_CONFIG && window.XH_CONFIG.model) || 'deepseek-flash',
+      /* 可选客户上下文：customerInfo 由前端从客户资料/商机/工单构建，仅服务端注入提示词，前端零密钥 */
+      ...(context && context.customerInfo ? { customerInfo: context.customerInfo } : {})
     };
     let res, data;
     try{
@@ -1051,19 +1071,20 @@ Views.chat = (cid) => {
   }
   return `
   <h1 class="page-title">AI 在线客服</h1>
-  <p class="page-desc">按客户开展会话 · 消息实时存入共享演示库（离线时存本机）· AgentService 当前适配器：UnavailableAdapter</p>
+  <p class="page-desc">全局咨询无需选客户；关联客户后，AI 将参考该客户的资料、商机与工单作答 · 消息实时存入共享演示库（离线时存本机）</p>
   <div class="chat-layout">
     <aside class="session-list">
       <p style="font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px">会话（${Store.data.chatSessions.length}）</p>
       ${Store.data.chatSessions.map(s => {
-        const c = Store.customer(s.customerId);
+        const c = s.customerId ? Store.customer(s.customerId) : null;
         const last = s.messages[s.messages.length-1];
         return `<div class="session-item ${s.id===currentSessionId?'active':''}" onclick="switchSession('${s.id}')">
-          <div class="s-name">${esc(c ? c.name : '未知客户')}</div>
+          <div class="s-name">${esc(c ? c.name : '全局 · 通用咨询')}</div>
           <div class="s-sub">${last ? esc((last.role==='user'?'客户：':'系统：') + last.text.slice(0,26)) : '（暂无消息）'}</div>
         </div>`;
       }).join('')}
-      <div style="padding:10px 8px 4px">
+      <div style="padding:10px 8px 4px;display:flex;flex-direction:column;gap:8px">
+        <button class="btn sm ghost" style="width:100%" onclick="newGlobalSession()">＋ 全局客服（不关联客户）</button>
         <select id="newChatCustomer" style="width:100%;font-size:13px" onchange="if(this.value){location.hash='#/chat/'+this.value;}">
           <option value="">+ 选择客户新建会话…</option>
           ${Store.data.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}
@@ -1086,14 +1107,29 @@ function updateChatWarnBar(){
 function chatPanelHTML(){
   if(!currentSessionId){
     return `<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:40px">
-      <div><p style="font-weight:600;color:var(--ink)">尚未选择会话</p><p style="margin-top:6px">在左侧选择客户并「新建会话」，或从客户详情页发起。</p></div></div>`;
+      <div><p style="font-weight:600;color:var(--ink)">尚未选择会话</p><p style="margin-top:6px">点击左侧「＋ 全局客服」发起通用咨询，或选择客户新建会话。</p></div></div>`;
   }
   const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
-  const c = Store.customer(s.customerId);
+  const c = s.customerId ? Store.customer(s.customerId) : null;
+  const globalBlocked = !s.customerId && CLOUD.mode === 'online' && CLOUD.globalSessionBlocked;
   return `
   <div class="chat-head">
-    <strong>${esc(c ? c.name : '未知客户')}</strong>
-    <span class="tier"> · ${c ? esc(c.tier) : ''} · ${c ? esc(c.contactPerson) : ''}</span>
+    <strong>${c ? esc(c.name) : '全局客服咨询'}</strong>
+    <span class="tier"> · ${c ? esc(c.tier) + (c.contactPerson ? ' · ' + esc(c.contactPerson) : '') : '通用产品咨询 · 未关联客户'}</span>
+  </div>
+  <div class="ctx-bar">
+    ${c ? `
+      <span class="ctx-chip">已关联客户：<b>${esc(c.name)}</b> · ${esc(c.industry)} · ${c.seats} 席 · ${esc(c.status)}</span>
+      <span class="ctx-meta">AI 参考该客户资料、${Store.oppsOf(c.id).length} 条商机、${Store.ticketsOf(c.id).length} 张工单作答</span>
+      <button class="ctx-clear" onclick="unbindSessionCustomer()">清除关联</button>
+    ` : `
+      <span class="ctx-meta">未关联客户：仅按星衡知识库作通用咨询</span>
+      <select class="ctx-bind" onchange="if(this.value){bindSessionCustomer(this.value)}">
+        <option value="">关联客户获得针对性服务…</option>
+        ${Store.data.customers.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
+      </select>
+      ${globalBlocked ? '<span class="ctx-meta" style="color:var(--p2)">该会话暂仅保存在本机，待共享库放开全局会话后自动同步</span>' : ''}
+    `}
   </div>
   <div id="chatWarnBar"></div>
   <div class="chat-messages" id="chatMessages">
@@ -1128,8 +1164,8 @@ async function sendChat(){
   // 先渲染用户消息与系统占位
   $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg system" id="pendingMsg"><div class="bubble">…</div><div class="meta">连接 AgentService</div></div>`;
   scrollChat();
-  // 多轮上下文：把当前会话已有消息作为 history 一并提供
-  const res = await AgentService.sendMessage(s.id, text, { customerId: s.customerId, history: s.messages.filter(m=>m.role==='user'||m.role==='agent').map(m=>({role:m.role,text:m.text})) });
+  // 多轮上下文：把当前会话已有消息作为 history 一并提供；客户会话附带客户上下文供 AI 参考
+  const res = await AgentService.sendMessage(s.id, text, { customerId: s.customerId, customerInfo: s.customerId ? buildCustomerContext(s.customerId) : null, history: s.messages.filter(m=>m.role==='user'||m.role==='agent').map(m=>({role:m.role,text:m.text})) });
   $('#pendingMsg')?.remove();
   window.__chatDraft = window.__chatDraft || {}; // 供「转人工创建工单」预填
   const sysMsg = { role: res.source === 'agent' ? 'agent' : 'system', text: res.reply, time: new Date().toISOString(), showActions: !res.ok, draftUserText: text, priority: res.priority, escalate: !!res.escalate };
@@ -1155,6 +1191,39 @@ function applyTicketDraftToForm(d){
 }
 function scrollChat(){ const el=$('#chatMessages'); if(el) el.scrollTop = el.scrollHeight; }
 function switchSession(id){ currentSessionId = id; render(); }
+function newGlobalSession(){
+  const s = { id:'s' + Date.now(), customerId: null, startedAt: new Date().toISOString(), messages: [] };
+  Store.data.chatSessions.push(s);
+  Store.save();
+  currentSessionId = s.id;
+  render();
+}
+function bindSessionCustomer(cid){
+  const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
+  if(!s || !cid) return;
+  s.customerId = cid;
+  Store.save();
+  render();
+  toast('已关联客户，AI 将参考该客户资料作答');
+}
+function unbindSessionCustomer(){
+  const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
+  if(!s) return;
+  s.customerId = null;
+  Store.save();
+  render();
+  toast('已清除客户关联，转为全局咨询');
+}
+function buildCustomerContext(cid){
+  const c = Store.customer(cid);
+  if(!c) return null;
+  return {
+    name: c.name, industry: c.industry, tier: c.tier, category: c.category, seats: c.seats,
+    status: c.status, contactPerson: c.contactPerson || '', contractEnd: c.contractEnd || '', health: c.health,
+    opportunities: Store.oppsOf(cid).slice(0,5).map(o => ({ name:o.name, stage:o.stage, amount:o.amount })),
+    tickets: Store.ticketsOf(cid).slice(0,5).map(t => ({ id:t.id, priority:t.priority, status:t.status, problem:String(t.problemDescription||'').slice(0,80) }))
+  };
+}
 window.addEventListener('hashchange', ()=>{ /* hash 变化时由 render 处理 */ });
 
 /* ---- 工单列表 ---- */
