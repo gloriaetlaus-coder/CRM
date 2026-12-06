@@ -125,3 +125,12 @@ alter table public.tickets alter column "customerId" drop not null;
 alter table public.tickets add column if not exists "title" text;
 alter table public.tickets add column if not exists "problemType" text;
 alter table public.tickets add column if not exists "owner" text;
+
+-- ============ 升级 v3（2026-12-07，详见 supabase-upgrade-v3.sql，含 v2 内容） ============
+-- 会话归属 / 工单创建者 / 操作记录 / 状态枚举扩展；全部 additive
+alter table public.conversations add column if not exists "ownerUserId" text;
+alter table public.tickets add column if not exists "createdBy" text;
+alter table public.tickets add column if not exists "actionLog" jsonb;
+alter table public.tickets drop constraint if exists "tickets_status_check";
+alter table public.tickets add constraint "tickets_status_check"
+  check (status in ('待处理','处理中','已升级','待客户确认','已撤回','已关闭'));
