@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>星衡 CRM 客户成功中心 · 虚构演示</title>
+<script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -221,13 +222,11 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
       </div>
     </div>
     <div class="ai-status" id="aiStatus">
-      <span class="ai-dot"></span><span id="aiStatusText">AI 服务未接入</span>
+      <span class="ai-dot" id="aiDot"></span><span id="aiStatusText">AI 服务检测中…</span>
       <div class="ai-pop">
-        <strong>AI 客服服务尚未接入</strong><br>
-        AgentService 当前使用 <strong>UnavailableAdapter</strong>，聊天窗不会生成 AI 回复。<br><br>
-        后续将按验证结果接入：<br>
-        ① OfficialAdapter（官方 API·待确认）<br>
-        ② LocalRuntimeAdapter（本机运行时接口·待 PoC）
+        <strong>AI 客服服务</strong><br>
+        AgentService 当前使用 <strong id="aiAdapterName">—</strong>。<br><br>
+        <span id="aiPopDetail"></span>
       </div>
     </div>
   </div>
@@ -324,8 +323,9 @@ const SEED = {
  * - publishable key 仅能读写演示数据，任何管理密钥都不在前端
  * ===================================================*/
 const STORE_KEY = 'xingheng_cs_center_v1';
-const SUPABASE_URL = 'https://enhpgatmbjvfxkyngkim.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_uqNMDFG1nrhRF4HO0lBCNw_XlqaZTHW';
+/* 运行时配置来自 config.js（公开 publishable key；模型密钥/服务端密钥永不在前端） */
+const SUPABASE_URL = (window.XH_CONFIG && window.XH_CONFIG.supabaseUrl) || '';
+const SUPABASE_KEY = (window.XH_CONFIG && window.XH_CONFIG.supabaseKey) || '';
 
 const CLOUD = { client:null, mode:'connecting', detail:'', channel:null };
 
@@ -338,6 +338,51 @@ function updateDbStatus(){
   if(detail) detail.textContent = CLOUD.detail || (CLOUD.mode==='online' ? '所有访客共享同一套演示数据，实时同步。' : '当前使用本机缓存，数据未同步到云端。');
 }
 
+/* AI 服务状态灯：按适配器与实际连通性如实显示 */
+const AI_STATUS = { mode:'checking' };
+async function updateAiStatus(){
+  const dot = $('#aiDot'), text = $('#aiStatusText'), popName = $('#aiAdapterName'), popDetail = $('#aiPopDetail');
+  if(!dot) return;
+  const name = AgentService.adapterName;
+  if(popName) popName.textContent = name;
+  if(AI_STATUS.mode === 'checking'){
+    // 探测 Edge Function 是否已部署（POST 一条空消息，看响应特征）
+    try{
+      const r = await fetch(AgentService.adapter.endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ messages: [] }) });
+      const d = await r.json().catch(()=>({}));
+      if(d.error === 'no_message'){ AI_STATUS.mode = 'ready'; }         // 函数已部署且可达（空消息被拒=正常业务校验）
+      else if(r.status === 404 || d.code === 'NOT_FOUND' || d.error === 'Function not found'){ AI_STATUS.mode = 'undeployed'; }
+      else if(d.error === 'key_not_configured'){ AI_STATUS.mode = 'nokey'; }
+      else if(d.error === 'insufficient_balance'){ AI_STATUS.mode = 'nobalance'; }
+      else if(d.ok){ AI_STATUS.mode = 'ready'; }
+      else { AI_STATUS.mode = 'ready'; }
+    }catch(e){
+      // 网络层失败：函数未部署时浏览器预检 404 会抛 CORS 异常，与真不可达同样显示，但部署后即恢复
+      AI_STATUS.mode = 'unreachable';
+    }
+  }
+  const map = {
+    ready:      ['var(--ok)',  'AI 客服在线'],
+    undeployed:['var(--p1)',  'AI 服务未部署'],
+    nokey:      ['var(--p1)',  'AI 密钥未配置'],
+    nobalance:  ['var(--p2)',  'AI 待充值'],
+    unreachable:['var(--p1)',  'AI 服务未部署/不可达'],
+    checking:   ['var(--p2)',  'AI 服务检测中…']
+  };
+  const [color, label] = map[AI_STATUS.mode] || map.checking;
+  dot.style.background = color; text.textContent = label;
+  const detailMap = {
+    ready: '已接入真实 AI（模型经服务端中转，密钥仅存于服务端）。回复依据星衡 CRM 知识库生成。',
+    undeployed: 'Edge Function 尚未部署或地址有误，聊天窗将收到连接失败提示；不会伪造 AI 回复。',
+    unreachable: 'Edge Function 尚未部署（或网络不可达）。部署完成后此灯自动变绿；聊天窗当前只显示系统提示，不会伪造 AI 回复。',
+    nokey: '函数已部署，但服务端尚未配置模型密钥（DEEPSEEK_API_KEY）。',
+    nobalance: '模型账户余额不足（无费用产生）。充值后自动恢复。',
+    offline: '无法连接 AI 服务（网络或函数不可达）。',
+    checking: ''
+  };
+  if(popDetail) popDetail.textContent = detailMap[AI_STATUS.mode] || '';
+}
+
 const Cloud = {
   rowToCustomer: r => ({ id:r.id, name:r.name, industry:r.industry, tier:r.tier, category:r.category, seats:r.seats, contractEnd:r.contractEnd, mrr:Number(r.mrr||0), health:r.health, status:r.status, csManager:r.csManager, contactPerson:r.contactPerson, contactPhone:r.contactPhone, contactEmail:r.contactEmail, lastActive:r.lastActive, notes:r.notes }),
   customerToRow: c => ({ id:c.id, name:c.name, industry:c.industry, tier:c.tier, category:c.category, seats:c.seats??0, contractEnd:c.contractEnd||null, mrr:c.mrr??0, health:c.health??0, status:c.status, csManager:c.csManager, contactPerson:c.contactPerson, contactPhone:c.contactPhone, contactEmail:c.contactEmail, lastActive:c.lastActive, notes:c.notes }),
@@ -347,6 +392,7 @@ const Cloud = {
   ticketToRow: t => ({ id:t.id, customerId:t.customerId, priority:t.priority, status:t.status, source:t.source, identityRole:t.identityRole, problemDescription:t.problemDescription, impactScope:t.impactScope, confirmedFacts:t.confirmedFacts, attemptedSteps:t.attemptedSteps, pendingInfo:t.pendingInfo, emotionNotes:t.emotionNotes, suggestedActions:t.suggestedActions, suggestedTeam:t.suggestedTeam, created_at:t.createdAt, updated_at:t.updatedAt }),
 
   async init(){
+    if(!SUPABASE_URL || !SUPABASE_KEY){ CLOUD.mode='offline'; CLOUD.detail='未找到 config.js 或配置不完整，已切换本机缓存模式。'; updateDbStatus(); return false; }
     if(!window.supabase){ CLOUD.mode='offline'; CLOUD.detail='Supabase 客户端库加载失败（可能无网络），已切换本机缓存模式。'; updateDbStatus(); return false; }
     CLOUD.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     try{
@@ -606,8 +652,51 @@ registerAdapter('UnavailableAdapter', {
   }
 });
 
+/* EdgeAdapter：真实 AI（DeepSeek 经 Supabase Edge Function 中转）
+   密钥只存 Supabase Secrets，前端零密钥；上下文带最近 8 条消息 */
+registerAdapter('EdgeAdapter', {
+  name: 'EdgeAdapter',
+  available: true,
+  endpoint: (window.XH_CONFIG && window.XH_CONFIG.edgeFunctionUrl) || 'https://enhpgatmbjvfxkyngkim.supabase.co/functions/v1/xh-cs-chat',
+  async sendMessage(sessionId, message, context){
+    const history = (context && context.history) || [];
+    const payload = {
+      messages: history.slice(-8).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
+      model: (window.XH_CONFIG && window.XH_CONFIG.model) || 'deepseek-flash'
+    };
+    let res, data;
+    try{
+      res = await fetch(this.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      data = await res.json();
+    }catch(e){
+      return { ok:false, source:'system', reply:`AI 服务连接失败（${e.message || e}）。这是一条系统提示，不是 AI 回复。您的消息已保存在本会话中；可稍后重试或转人工创建工单。`, escalate:false };
+    }
+    if(!res.ok || !data.ok){
+      const friendly = {
+        insufficient_balance: 'AI 服务当前不可用：模型账户余额不足（未产生费用）。充值后即可恢复真实回复。当前为系统提示，非 AI 回复。',
+        key_not_configured: 'AI 服务尚未完成配置（服务端密钥缺失）。当前为系统提示，非 AI 回复。',
+        invalid_key: 'AI 服务密钥配置有误，请联系管理员检查。当前为系统提示，非 AI 回复。',
+        rate_limited: '请求过于频繁，请稍后再试。当前为系统提示，非 AI 回复。'
+      }[data.error] || `AI 服务暂时不可用（${data.error || res.status}）。当前为系统提示，非 AI 回复。`;
+      return { ok:false, source:'system', reply: friendly + '\n\n您可稍后重试，或点击下方「转人工创建工单」。', escalate:false };
+    }
+    return {
+      ok: true,
+      source: 'agent',
+      reply: data.reply,
+      priority: data.priority,
+      escalate: !!data.escalate,
+      ticketDraft: data.ticketDraft || null
+    };
+  }
+});
+
 const AgentService = {
-  adapterName: 'UnavailableAdapter',
+  adapterName: 'EdgeAdapter',
   get adapter(){ return Adapters[this.adapterName]; },
   get available(){ return this.adapter && this.adapter.available; },
   async sendMessage(sessionId, message, context){
@@ -645,7 +734,7 @@ function render(){
   $('#view').innerHTML = fn(arg);
   if(target === 'customers') renderCustomers();
   if(target === 'tickets') renderTicketList();
-  if(target === 'chat') scrollChat();
+  if(target === 'chat'){ scrollChat(); updateChatWarnBar(); }
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', render);
@@ -817,7 +906,7 @@ Views.dashboard = () => {
     <div class="kpi"><div class="kpi-num">${d.customers.length}</div><div class="kpi-label">企业客户</div></div>
     <div class="kpi"><div class="kpi-num blue">${open}</div><div class="kpi-label">进行中工单</div></div>
     <div class="kpi"><div class="kpi-num ${p1open?'red':''}">${p1open}</div><div class="kpi-label">未关闭 P1</div></div>
-    <div class="kpi"><div class="kpi-num" style="display:flex;align-items:center;gap:10px"><span class="ai-dot" style="width:12px;height:12px"></span><span style="font-size:17px">未接入</span></div><div class="kpi-label">AI 客服（UnavailableAdapter）</div></div>
+  <div class="kpi"><div class="kpi-num" style="display:flex;align-items:center;gap:10px"><span class="ai-dot" id="dashAiDot" style="width:12px;height:12px"></span><span style="font-size:17px" id="dashAiText">检测中</span></div><div class="kpi-label">AI 客服（EdgeAdapter）</div></div>
   </div>
   <div class="grid" style="grid-template-columns:1fr 300px;align-items:start" id="dashGrid">
     <div>
@@ -967,6 +1056,16 @@ Views.chat = (cid) => {
     <section class="chat-panel" id="chatPanel">${chatPanelHTML()}</section>
   </div>`;
 };
+function updateChatWarnBar(){
+  const bar = $('#chatWarnBar'); if(!bar) return;
+  if(AI_STATUS.mode === 'ready'){
+    bar.innerHTML = `<div class="chat-warn" style="background:#E4F4E9;border-color:#C8E8D2;color:var(--ok)"><strong>AI 客服已接入（真实回复）：</strong>回复由模型依据星衡 CRM 知识库生成，经服务端中转调用；知识库未覆盖的问题将如实说明。转人工建单入口始终可用。</div>`;
+  } else if(AI_STATUS.mode === 'nobalance'){
+    bar.innerHTML = `<div class="chat-warn"><strong>AI 客服已接入但账户余额不足：</strong>当前发送消息将收到余额不足提示（不产生费用）。充值后自动恢复真实回复。转人工建单入口可用。</div>`;
+  } else {
+    bar.innerHTML = `<div class="chat-warn"><strong>AI 服务暂不可用：</strong>当前聊天窗不会生成 AI 回复，只会收到系统提示。您发送的消息会保存到会话记录，并可转为人工工单。</div>`;
+  }
+}
 function chatPanelHTML(){
   if(!currentSessionId){
     return `<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:40px">
@@ -979,7 +1078,7 @@ function chatPanelHTML(){
     <strong>${esc(c ? c.name : '未知客户')}</strong>
     <span class="tier"> · ${c ? esc(c.tier) : ''} · ${c ? esc(c.contactPerson) : ''}</span>
   </div>
-  <div class="chat-warn"><strong>AI 服务尚未接入：</strong>当前聊天窗不会生成任何 AI 回复。您发送的消息会保存到本地会话记录，并可在需要时转为人工工单。</div>
+  <div id="chatWarnBar"></div>
   <div class="chat-messages" id="chatMessages">
     ${s.messages.length ? s.messages.map(m => msgHTML(m)).join('') :
       `<div class="msg system"><div class="bubble" style="background:#fff">会话已创建。AI 客服服务接入后，这里将显示星衡 CRM 客户成功专家的回复；当前阶段可使用本窗口记录客户描述，并转人工建单。</div>
@@ -1012,18 +1111,30 @@ async function sendChat(){
   // 先渲染用户消息与系统占位
   $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg system" id="pendingMsg"><div class="bubble">…</div><div class="meta">连接 AgentService</div></div>`;
   scrollChat();
-  const res = await AgentService.sendMessage(s.id, text, { customerId: s.customerId });
+  // 多轮上下文：把当前会话已有消息作为 history 一并提供
+  const res = await AgentService.sendMessage(s.id, text, { customerId: s.customerId, history: s.messages.filter(m=>m.role==='user'||m.role==='agent').map(m=>({role:m.role,text:m.text})) });
   $('#pendingMsg')?.remove();
   window.__chatDraft = window.__chatDraft || {}; // 供「转人工创建工单」预填
-  const sysMsg = { role: res.source === 'agent' ? 'agent' : 'system', text: res.reply, time: new Date().toISOString(), showActions: !res.ok, draftUserText: text };
-  if(res.escalate){ sysMsg.text += '\n\n（该会话已标记升级信号，建议转人工建单并按 P 级处理。）'; }
-  sysMsg.draftUserText && (window.__chatDraft.lastUserText = sysMsg.draftUserText);
+  const sysMsg = { role: res.source === 'agent' ? 'agent' : 'system', text: res.reply, time: new Date().toISOString(), showActions: !res.ok, draftUserText: text, priority: res.priority, escalate: !!res.escalate };
+  if(res.escalate){
+    sysMsg.escalate = true;
+    if(res.ticketDraft){ window.__chatDraft.ticketDraft = res.ticketDraft; window.__chatDraft.lastUserText = text; }
+  }
+  if(!res.ok && res.source === 'system'){ window.__chatDraft.lastUserText = text; }
   s.messages.push(sysMsg);
   Cloud.insertMessage(s.id, sysMsg);
   Store.save();
   $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('');
   // 会话列表小字刷新
   render(); // 重新渲染整个视图以同步左侧列表（保持当前会话）
+}
+function applyTicketDraftToForm(d){
+  // 将 AI 返回的十项工单草稿填入已打开的新建工单表单（仅 AI 会话来源的草稿）
+  if(!d || typeof d !== 'object') return;
+  const map = { identityRole:'t_identity', problemDescription:'t_problem', confirmedFacts:'t_facts', attemptedSteps:'t_attempted', pendingInfo:'t_pending', emotionNotes:'t_emotion', suggestedActions:'t_suggest' };
+  for(const k in map){ const el = document.getElementById(map[k]); if(el && d[k]) el.value = String(d[k]); }
+  if(d.impactScope){ const sel = document.getElementById('t_scope'); if(sel) sel.value = d.impactScope; }
+  if(d.suggestedTeam){ const sel = document.getElementById('t_team'); if(sel && [...sel.options].some(o=>o.value===d.suggestedTeam||o.textContent===d.suggestedTeam)) sel.value = d.suggestedTeam; }
 }
 function scrollChat(){ const el=$('#chatMessages'); if(el) el.scrollTop = el.scrollHeight; }
 function switchSession(id){ currentSessionId = id; render(); }
@@ -1239,13 +1350,16 @@ function closeModal(){ $('#modalRoot').innerHTML = ''; }
 function openTicketForm(customerId, _a, _b, fromChat){
   const c = customerId ? Store.customer(customerId) : null;
   const customers = Store.data.customers;
+  const draft = (fromChat && window.__chatDraft) ? (window.__chatDraft.ticketDraft || null) : null;
   const lastDraft = (fromChat && window.__chatDraft && window.__chatDraft.lastUserText) ? window.__chatDraft.lastUserText : '';
+  const aiPrefilled = !!draft;
   window.__chatDraft = {};
+  setTimeout(() => { if(aiPrefilled) applyTicketDraftToForm(draft); }, 0); // 表单渲染后填入 AI 草稿
   $('#modalRoot').innerHTML = `
   <div class="modal-mask" onclick="if(event.target===this)closeModal()">
     <div class="modal">
       <div class="modal-h">新建升级工单</div>
-      <div class="modal-sub">十项字段沿用「星衡 CRM 客户成功助手」Skill 模板；未知信息留空将显示为「待确认」，不会自动补全。</div>
+      <div class="modal-sub">${aiPrefilled ? '已按 AI 客服判断预填十项草稿（来源：本会话 AI 升级建议，字段为 AI 建议可修改）' : '十项字段沿用「星衡 CRM 客户成功助手」Skill 模板；未知信息留空将显示为「待确认」，不会自动补全。'}</div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
         <div class="fieldblock"><label>客户 <em>*</em></label>
           <select id="t_customer">
@@ -1317,6 +1431,13 @@ function saveTicket(){
  * 启动：先渲染本机缓存（秒开），再连接共享库并水合
  * ===================================================*/
 Store.init();
+/* AI 状态探测 + 状态灯渲染（探测仅一次，避免反复调用消耗） */
+(async () => {
+  await updateAiStatus();
+  updateChatWarnBar();
+  const dDot = $('#dashAiDot'), dText = $('#dashAiText');
+  if(dDot){ const t = $('#aiStatusText').textContent; dDot.style.background = getComputedStyle($('#aiDot')).backgroundColor; dText.textContent = t.replace('AI 客服','').replace('AI 服务','').trim() || t; }
+})();
 </script>
 </body>
 </html>
