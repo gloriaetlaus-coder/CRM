@@ -1,9 +1,10 @@
 // 星衡 CRM 客户成功中心 · AI 客服 Edge Function
 // 架构：CRM 前端 → 本函数（服务端）→ DeepSeek API
 // 安全：DeepSeek API Key 只从环境变量（Supabase Secrets）读取，绝不出现在前端/仓库
-// 知识：星衡 CRM 客户成功助手 Skill 四件套随函数部署（虚构演示内容）
+// 知识：星衡 CRM 客户成功助手 Skill 四件套从 knowledge_inline.ts 内联加载（虚构演示内容）
 
-const KNOWLEDGE_DIR = new URL("./knowledge/", import.meta.url).pathname;
+import { KNOWLEDGE_INLINE } from "./knowledge_inline.ts";
+
 const MAX_HISTORY = 8;          // 多轮上下文：最多带最近 8 条消息
 const MAX_OUTPUT_TOKENS = 1024;  // 成本控制：单次回复上限
 const MAX_INPUT_CHARS = 2000;   // 成本控制：单条用户消息截断上限
@@ -19,18 +20,8 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: CORS });
 }
 
-async function loadKnowledge(): Promise<string> {
-  const files = ["glossary.md", "product-guide.md", "faq.md", "troubleshooting.md"];
-  const parts: string[] = [];
-  for (const f of files) {
-    try {
-      // Deno Deploy/Supabase Edge Runtime：直接用标准 API 读取随函数部署的静态文件
-      parts.push(await (await fetch(new URL("./knowledge/" + f, import.meta.url))).text());
-    } catch (e) {
-      console.error(`knowledge file missing: ${f}`);
-    }
-  }
-  return parts.join("\n\n");
+function loadKnowledge(): string {
+  return KNOWLEDGE_INLINE;
 }
 
 // 与现有 Skill 同口径的系统提示词（角色/知识边界/分级/升级/转人工）
@@ -81,7 +72,7 @@ Deno.serve(async (req: Request) => {
 
   if (!history.length) return json({ error: "no_message" }, 400);
 
-  const knowledge = await loadKnowledge();
+  const knowledge = loadKnowledge();
   if (!knowledge) return json({ error: "knowledge_missing" }, 503);
 
   const model = body.model === "deepseek-v4-pro" ? "deepseek-v4-pro" : "deepseek-flash";
