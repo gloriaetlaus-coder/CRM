@@ -386,6 +386,13 @@ async function updateAiStatus(){
   };
   if(popDetail) popDetail.textContent = detailMap[AI_STATUS.mode] || '';
 }
+/* 工作台 KPI 卡与快捷入口的文案/颜色同步（render 后调用，避免二次 render 丢失更新） */
+function updateAiDashboard(){
+  const dDot = $('#dashAiDot'), dText = $('#dashAiText'), entry = $('#dashAiEntry');
+  if(dDot){ dDot.style.background = getComputedStyle($('#aiDot')).backgroundColor; }
+  if(dText){ const t = document.querySelector('#aiStatusText')?.textContent || ''; dText.textContent = t.replace('AI 客服','').replace('AI 服务','').trim() || t; }
+  if(entry){ const suffix = { ready:'（在线）', nobalance:'（待充值）', nokey:'（密钥未配置）', undeployed:'（未部署）', unreachable:'（不可达）', checking:'（检测中…）' }[AI_STATUS.mode] || ''; entry.textContent = 'AI 在线客服' + suffix; }
+}
 
 const Cloud = {
   rowToCustomer: r => ({ id:r.id, name:r.name, industry:r.industry, tier:r.tier, category:r.category, seats:r.seats, contractEnd:r.contractEnd, mrr:Number(r.mrr||0), health:r.health, status:r.status, csManager:r.csManager, contactPerson:r.contactPerson, contactPhone:r.contactPhone, contactEmail:r.contactEmail, lastActive:r.lastActive, notes:r.notes }),
@@ -739,6 +746,7 @@ function render(){
   if(target === 'customers') renderCustomers();
   if(target === 'tickets') renderTicketList();
   if(target === 'chat'){ scrollChat(); updateChatWarnBar(); }
+  updateAiDashboard();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', render);
@@ -1439,10 +1447,7 @@ Store.init();
 (async () => {
   await updateAiStatus();
   updateChatWarnBar();
-  const dDot = $('#dashAiDot'), dText = $('#dashAiText');
-  if(dDot){ const t = $('#aiStatusText').textContent; dDot.style.background = getComputedStyle($('#aiDot')).backgroundColor; dText.textContent = t.replace('AI 客服','').replace('AI 服务','').trim() || t; }
-  const entry = $('#dashAiEntry');
-  if(entry){ const suffix = { ready:'（在线）', nobalance:'（待充值）', nokey:'（密钥未配置）', undeployed:'（未部署）', unreachable:'（不可达）', checking:'（检测中）' }[AI_STATUS.mode] || ''; entry.textContent = 'AI 在线客服' + suffix; }
+  updateAiDashboard();
 })();
 </script>
 </body>
