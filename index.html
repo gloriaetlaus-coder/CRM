@@ -365,6 +365,15 @@ const CLOUD = {
       if(typeof caps.globalSessionBlocked === 'boolean') this.globalSessionBlocked = caps.globalSessionBlocked;
       if(typeof caps.ticketColsBlocked === 'boolean') this.ticketColsBlocked = caps.ticketColsBlocked;
     }catch(e){}
+  },
+  /* 主动探测：tickets 新列是否存在（升级脚本一次性执行，tickets 有新列即全局会话也可空） */
+  async probeTicketCols(){
+    if(CLOUD.mode !== 'online') return;
+    try{
+      const { error } = await CLOUD.client.from('tickets').select('title').limit(1);
+      this.setCaps('ticketColsBlocked', !!error);
+      if(!error) this.setCaps('globalSessionBlocked', false);
+    }catch(e){ /* 网络异常时保持既有判断 */ }
   }
 };
 CLOUD.loadCaps();
@@ -1628,6 +1637,7 @@ function enterAdminMode(){
   confirmModal('进入管理模式', '进入后本浏览器可执行数据导出、导入与重置操作，并显示服务诊断信息。该状态仅当前浏览器会话有效，不影响其他访客，关闭浏览器后自动退出。确定进入吗？', () => {
     try{ sessionStorage.setItem('xh_admin_mode','1'); }catch(e){}
     render(); toast('已进入演示环境管理模式');
+    Cloud.probeTicketCols().then(() => { render(); updateNavBadges(); }).catch(() => {});
   }, false);
 }
 function exitAdminMode(){ try{ sessionStorage.removeItem('xh_admin_mode'); }catch(e){} render(); toast('已退出管理模式'); }
