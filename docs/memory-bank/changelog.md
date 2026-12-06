@@ -22,3 +22,9 @@
 - 断网降级：连接失败显示「本地离线」+ 原因 + 未同步提示，恢复后一键重连
 - 验收 12 项完成（第 7 项依赖阶段 2）；GitHub 仓库 CRM 创建并推送；Pages 部署
 
+## 2026-12-06 v0.3 手机端适配 + AI 接入调查
+- 手机端（≤768px）纯 CSS 适配，桌面样式零改动：顶栏两行（logo/状态 + 横滑导航，修复 nav flex-basis 导致不换行的 bug）；KPI 双列；四类表格卡片化（td 加 data-label，CSS ::before 渲染字段名，t-full 整行文本列）；表单单列（modal .grid !important 覆盖内联双列）；弹窗全宽 92vh；触控高度（按钮 44-48px、输入 44px）；聊天面板 calc 高度 + 48px 发送按钮；body overflow-x 防溢出
+- 手机端验证：375px 逐页截图（工作台/客户/详情/工单/详情/聊天/运营/弹窗），每页 overflowX=false；桌面 1440 回归（表格布局/徽标/搜索全通过）
+- AI 接入调查落盘 docs/ai-integration-plan.md：官方专家 API 未确认存在（知识库两轮检索无口径；MCP 仅 stdio/SSE 方向相反）；方案 B = Supabase Edge Function 服务端中间层 + OpenAI-compatible 模型；密钥只入 Supabase Secrets；知识文件随函数部署；等待用户提供模型服务商+Key 后才动代码
+- AgentService/Adapters/sendMessage 未改动一行
+
