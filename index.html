@@ -27,6 +27,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 /* ---------- header ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .topbar-inner{max-width:1200px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:20px}
+.demo-user{display:flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
+.demo-user .u-avatar{width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex:none}
+.demo-user select{font-size:13px;border:1px solid var(--border);border-radius:8px;padding:4px 8px;background:#fff;max-width:210px;min-height:34px}
 .logo{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;white-space:nowrap}
 .logo svg,.logo img{flex:none}
 .demo-badge{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 7px;white-space:nowrap}
@@ -55,6 +58,16 @@ main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh
 .kpi-grid{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
 .kpi{background:var(--surface);border-radius:14px;padding:18px 20px}
 .kpi-num{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+/* 个人工作台（演示用户视角） */
+.greet-hello{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.todo-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--ink)}
+.todo-row:last-child{border-bottom:none}
+.todo-row:hover{background:var(--surface)}
+.todo-text{flex:1;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);color:var(--ink)}
+.ev-row:last-child{border-bottom:none}
+.ev-text{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-time{font-size:11.5px;color:var(--muted);white-space:nowrap;flex:none}
 .kpi-label{font-size:13px;color:var(--muted);margin-top:2px}
 .kpi-num.red{color:var(--p1)}
 .kpi-num.blue{color:var(--accent)}
@@ -107,7 +120,9 @@ td .sub{font-size:12px;color:var(--muted)}
 .session-item.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .session-item .s-name{font-weight:600;font-size:13px}
 .session-item .s-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chat-panel{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;height:100%}
+.chat-panel{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;height:100%;position:relative}
+.chat-jump{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;display:none;align-items:center;gap:6px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;border-radius:16px;padding:7px 16px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:6;white-space:nowrap}
+.chat-jump:hover{opacity:.88}
 .chat-head{padding:13px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
 .chat-warn{background:var(--warn-bg);border-bottom:1px solid var(--warn-border);color:var(--warn-ink);font-size:12.5px;padding:9px 18px;line-height:1.5}
 .ctx-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 18px;border-bottom:1px solid var(--border);background:#fff;font-size:12.5px}
@@ -160,11 +175,17 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
   .nav{order:3;flex:0 0 100% !important;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px}
   .nav a{padding:9px 15px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
   .topbar-cta{order:4;flex:1 1 100%}
+  .demo-user{order:5;flex:1 1 100%;min-width:0}
+  .demo-user select{flex:1;min-width:0;max-width:100%;min-height:44px;font-size:16px}
+  .demo-user .u-avatar{display:none}
+  .todo-row,.ev-row{min-height:44px}
   /* 页面容器与标题 */
   main{padding:18px 14px 40px}
   .page-title{font-size:22px}
   .detail-grid{grid-template-columns:1fr}
   #dashGrid{grid-template-columns:1fr !important}
+  #meGrid{grid-template-columns:1fr !important}
+  #meGrid > .card{min-width:0;max-width:100%}
   /* KPI 双列 */
   .kpi-grid{grid-template-columns:repeat(2,1fr)}
   .kpi-num{font-size:26px}
@@ -208,6 +229,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
   .chat-messages{padding:14px 12px}
   .msg{max-width:88%}
   .chat-input{padding:10px 12px}
+  .chat-jump{bottom:100px}
   .chat-input textarea{min-height:48px}
   .chat-input .btn{min-height:48px;flex:none;padding:10px 20px}
   .sys-actions .btn{min-height:44px}
@@ -237,6 +259,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
     </div>
     <nav class="nav" id="nav"></nav>
     <button class="btn sm topbar-cta" style="white-space:nowrap" onclick="openQuickTicketForm()">＋ 新建工单</button>
+    <div class="demo-user" id="demoUserBox" title="演示用户切换（本系统未接入真实账号体系，仅用于展示不同角色视角）"></div>
     <div class="ai-status" id="dbStatus" title="数据连接状态">
       <span class="ai-dot" id="dbDot" style="background:var(--muted)"></span><span id="dbStatusText">连接中…</span>
       <div class="ai-pop">
@@ -274,6 +297,57 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmtDT = iso => { const d = new Date(iso); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtD = iso => fmtDT(iso).slice(0,10);
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* =====================================================
+ * 演示用户体系（说明：本系统未接入真实账号登录；
+ * 以下为 Demo 角色切换，姓名均取自演示数据的真实字段——
+ * CSM 来自 customers.csManager，销售来自 opportunities.owner）
+ * ===================================================*/
+const DEMO_USERS = [
+  { id:'u-csm-zhou',  name:'周亦岚', role:'csm',   roleLabel:'客户成功经理（CSM）' },
+  { id:'u-csm-su',    name:'苏念青', role:'csm',   roleLabel:'客户成功经理（CSM）' },
+  { id:'u-csm-shen',  name:'沈望舒', role:'csm',   roleLabel:'客户成功经理（CSM）' },
+  { id:'u-sales-tang',name:'唐予安', role:'sales', roleLabel:'销售经理' },
+  { id:'u-sales-ni',  name:'倪清和', role:'sales', roleLabel:'销售经理' },
+  { id:'u-admin',     name:'陆承光', role:'admin', roleLabel:'系统管理员（演示）' }
+];
+function currentDemoUser(){
+  let id = null;
+  try{ id = localStorage.getItem('xh_demo_user'); }catch(e){}
+  return DEMO_USERS.find(u => u.id === id) || DEMO_USERS[0];
+}
+function switchDemoUser(id){
+  const u = DEMO_USERS.find(x => x.id === id);
+  if(!u) return;
+  try{ localStorage.setItem('xh_demo_user', u.id); }catch(e){}
+  renderDemoUserBox();
+  render();
+  toast(`已切换演示用户：${u.name}（${u.roleLabel}）`);
+}
+function renderDemoUserBox(){
+  const box = $('#demoUserBox'); if(!box) return;
+  const u = currentDemoUser();
+  box.innerHTML = `<span class="u-avatar">${esc(u.name[0] || '客')}</span>
+    <select onchange="switchDemoUser(this.value)" aria-label="切换演示用户">
+      ${DEMO_USERS.map(du => `<option value="${du.id}" ${du.id===u.id?'selected':''}>${esc(du.name)} · ${esc(du.roleLabel)}</option>`).join('')}
+    </select>`;
+}
+/* 演示用户角色数据集：全部由现有真实数据推导（客户 csManager / 商机 owner / 工单客户归属） */
+function meDataset(u){
+  const d = Store.data;
+  const isAdmin = u.role === 'admin', isCsm = u.role === 'csm';
+  const myCustomers = isAdmin ? d.customers :
+    isCsm ? d.customers.filter(c => c.csManager === u.name) :
+    d.customers.filter(c => (d.opportunities || []).some(o => o.customerId === c.id && o.owner === u.name));
+  const myCustomerIds = new Set(myCustomers.map(c => c.id));
+  const myOpps = isAdmin ? (d.opportunities || []) :
+    isCsm ? (d.opportunities || []).filter(o => myCustomerIds.has(o.customerId)) :
+    (d.opportunities || []).filter(o => o.owner === u.name);
+  const openOpps = myOpps.filter(o => o.stage !== '赢单' && o.stage !== '输单');
+  const myTickets = d.tickets.filter(t => isAdmin ? true : (t.customerId && myCustomerIds.has(t.customerId)));
+  const openTickets = myTickets.filter(t => t.status !== '已关闭');
+  return { myCustomers, myCustomerIds, myOpps, openOpps, myTickets, openTickets };
+}
 
 /* =====================================================
  * 种子数据（虚构演示数据；错误码与故障场景对齐
@@ -609,6 +683,16 @@ const Store = {
     const prevKnown = this.knownRemoteIds.chatSessions || new Set();
     const localOnly = ((this.data && this.data.chatSessions) || []).filter(s => !remoteIds.has(s.id) && !prevKnown.has(s.id));
     remote.chatSessions = (remote.chatSessions||[]).concat(localOnly);
+    /* 消息级合并：同一会话云端存在时，若本机消息多于云端且前缀一致（离线发送 / 单条 insert 失败残留），
+       保留本机尾部多出的消息，避免恢复在线后被云端覆盖丢失 */
+    (remote.chatSessions||[]).forEach(rs => {
+      const local = ((this.data && this.data.chatSessions) || []).find(x => x.id === rs.id);
+      if(!local || !Array.isArray(local.messages) || !Array.isArray(rs.messages)) return;
+      if(local.messages.length > rs.messages.length){
+        const same = rs.messages.every((m, i) => m.text === local.messages[i].text && m.role === local.messages[i].role);
+        if(same) rs.messages = rs.messages.concat(local.messages.slice(rs.messages.length));
+      }
+    });
     this.knownRemoteIds.chatSessions = remoteIds;
     return remote;
   },
@@ -632,6 +716,12 @@ const Store = {
         const focused = input && document.activeElement === input;
         render();
         if(draft){ const el = document.querySelector('#chatInput'); if(el){ el.value = draft; if(focused) el.focus(); } }
+        /* 聊天页收到他人更新且用户不在底部 → 轻提示「查看最新回复」 */
+        if(parseHash().view === 'chat'){
+          const cel = document.querySelector('#chatMessages');
+          if(cel && !ChatScroll.nearBottom(cel)) ChatScroll.newContent = true;
+          ChatScroll.paint(cel);
+        }
       }catch(e){ /* 网络抖动时静默，下一事件重试 */ }
     }, 600);
   },
@@ -934,6 +1024,7 @@ UpdateTracker.init();
  * ===================================================*/
 const NAV = [
   { hash:'#/dashboard', label:'工作台' },
+  { hash:'#/me', label:'我的' },
   { hash:'#/customers', label:'客户' },
   { hash:'#/chat', label:'在线客服' },
   { hash:'#/tickets', label:'工单' },
@@ -945,7 +1036,7 @@ function parseHash(){
   return { view: parts[0], param: parts[1] || null };
 }
 function setActiveNav(view){
-  const map = { dashboard:'dashboard', customers:'customers', customer:'customers', chat:'chat', tickets:'tickets', ticket:'tickets', analytics:'analytics' };
+  const map = { dashboard:'dashboard', me:'me', customers:'customers', customer:'customers', chat:'chat', tickets:'tickets', ticket:'tickets', analytics:'analytics' };
   const cur = map[view] || 'dashboard';
   $('#nav').innerHTML = NAV.map(n => {
     const badgeId = n.hash === '#/customers' ? 'navBadgeCustomers' : n.hash === '#/tickets' ? 'navBadgeTickets' : '';
@@ -962,11 +1053,15 @@ function render(){
   let target = view, arg = param;
   if(view === 'customers' && param){ target = 'customer'; }
   if(view === 'tickets' && param){ target = 'ticket'; }
+  /* 从其它页面进入聊天 → 贴底；聊天页内部重渲染 → 保持/跟随（见 ChatScroll）*/
+  const isChat = (view === 'chat');
+  if(isChat && !prevChatMark) chatJumpNext = true;
+  prevChatMark = isChat;
   const fn = Views[target] || Views.dashboard;
   $('#view').innerHTML = fn(arg);
   if(target === 'customers') renderCustomers();
   if(target === 'tickets') renderTicketList();
-  if(target === 'chat'){ scrollChat(); updateChatWarnBar(); }
+  if(target === 'chat'){ ChatScroll.afterRender(chatJumpNext); chatJumpNext = null; updateChatWarnBar(); }
   updateAiDashboard();
   window.scrollTo(0,0);
 }
@@ -1164,6 +1259,114 @@ Views.dashboard = () => {
   </div>`;
 };
 
+/* ---- 个人工作台（演示用户视角，数字全部由现有数据实时计算） ---- */
+Views.me = () => {
+  const u = currentDemoUser();
+  const d = Store.data;
+  const now = new Date();
+  const hour = now.getHours();
+  const greet = hour < 12 ? '上午好' : hour < 18 ? '下午好' : '晚上好';
+  const weekday = ['日','一','二','三','四','五','六'][now.getDay()];
+  const dateStr = `${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日 · 星期${weekday}`;
+  const { myCustomers, myCustomerIds, myOpps, openOpps, myTickets, openTickets } = meDataset(u);
+  const DUE = (iso, days) => { if(!iso) return false; const t = new Date(String(iso).length === 10 ? iso + 'T23:59:59' : iso).getTime() - Date.now(); return t > 0 && t < days * 86400000; };
+
+  /* ---- 今日待办（可点击跳转，全部来自现有数据规则） ---- */
+  const todos = [];
+  const riskCusts = u.role === 'admin' ? d.customers.filter(c => c.status === '风险') : myCustomers.filter(c => c.status === '风险' || c.health < 60);
+  const dueContractCusts = myCustomers.filter(c => DUE(c.contractEnd, 30));
+  const dueOpps = openOpps.filter(o => DUE(o.expectedCloseDate, 14));
+  const urgentTickets = (u.role === 'admin' ? openTickets.filter(t => t.priority === 'P1') : openTickets.filter(t => t.priority === 'P1' || t.priority === 'P2'))
+    .sort((a,b) => (a.priority < b.priority ? -1 : 1) || new Date(b.updatedAt) - new Date(a.updatedAt));
+  riskCusts.slice(0,3).forEach(c => todos.push({ cls:'bp1', tag:'客户', text:`${c.name} · 状态${c.status === '风险' ? '风险' : '需关注'}（健康分 ${c.health}）`, link:`#/customers/${c.id}` }));
+  dueContractCusts.slice(0,3).forEach(c => todos.push({ cls:'', tag:'续约', text:`${c.name} 合同 ${c.contractEnd} 到期（30 天内）`, link:`#/customers/${c.id}` }));
+  dueOpps.slice(0,3).forEach(o => todos.push({ cls:'bp3', tag:'商机', text:`「${o.name}」预计 ${o.expectedCloseDate || '待定'} 成交（14 天内）`, link:`#/customers/${o.customerId}` }));
+  urgentTickets.slice(0,4).forEach(t => todos.push({ cls:`b${t.priority.toLowerCase()}`, tag:t.priority, text:`工单 ${t.id} · ${t.status}${t.title ? ' · ' + t.title : ''}`, link:`#/tickets/${t.id}` }));
+
+  /* ---- 角色化 KPI（今日待办数 = todos 长度） ---- */
+  const kpiCls = (hot) => hot ? 'kpi-num red' : 'kpi-num';
+  const kpis = [
+    { n: myCustomers.length, label: u.role === 'csm' ? '我负责的客户' : u.role === 'sales' ? '我关联的客户' : '全部客户', hot:false },
+    { n: todos.length, label: '今日待办', hot: todos.length > 0 },
+    { n: openTickets.length, label: u.role === 'admin' ? '未关闭工单' : '我的客户未关闭工单', hot: u.role === 'admin' && openTickets.some(t => t.priority === 'P1') },
+    u.role === 'sales'
+      ? { n: openOpps.length, label: '在途商机', hot:false }
+      : u.role === 'csm'
+        ? { n: openOpps.length, label: '客户在途商机', hot:false }
+        : { n: d.customers.reduce((s,c)=>s+(c.seats||0),0), label: '签约席位合计（演示）', hot:false }
+  ];
+
+  /* ---- 最近动态：客户活跃 / 工单状态 / 商机阶段 + 共享库更新日志 ---- */
+  const events = [];
+  myCustomers.forEach(c => events.push({ at:new Date(c.lastActive).getTime(), type:['客户','活跃'], text:`${c.name} 最近活跃`, link:`#/customers/${c.id}` }));
+  myTickets.forEach(t => events.push({ at:new Date(t.updatedAt || t.createdAt).getTime(), type:['工单', t.status], text:`工单 ${t.id} · ${t.status}${t.title ? ' · ' + t.title : ''}`, link:`#/tickets/${t.id}` }));
+  myOpps.forEach(o => events.push({ at:new Date(o.createdAt).getTime(), type:['商机', o.stage], text:`商机「${o.name}」阶段：${o.stage}`, link:`#/customers/${o.customerId}` }));
+  /* 共享库更新日志（本浏览器可见：自己的修改与其它访客的修改） */
+  try{
+    UpdateTracker.cache.forEach(e => {
+      const rel = (e.table === 'customers' && myCustomerIds.has(e.id))
+        || (e.table === 'opportunities' && myOpps.some(o => o.id === e.id))
+        || (e.table === 'tickets' && myTickets.some(t => t.id === e.id));
+      if(!rel) return;
+      const label = { customers: (Store.customer(e.id) || {}).name || e.id, opportunities: (myOpps.find(o => o.id === e.id) || {}).name || e.id, tickets: e.id }[e.table];
+      events.push({ at:e.at, type:['更新', e.by === 'own' ? '你' : '其他访客'], text:`${label} ${e.op === 'new' ? '新增记录' : e.op === 'delete' ? '被删除' : '内容已更新'}（${e.by === 'own' ? '你的修改' : '其他访客'}）`, link: e.op === 'delete' ? '#/customers' : (e.table === 'tickets' ? `#/tickets/${e.id}` : e.table === 'customers' ? `#/customers/${e.id}` : `#/customers/${(myOpps.find(o => o.id === e.id) || {}).customerId || ''}`) });
+    });
+  }catch(e){ /* 日志不可用时仅展示业务事件 */ }
+  events.sort((a,b) => b.at - a.at);
+  const recentEvents = events.slice(0, 8);
+
+  /* ---- 角色重点卡 ---- */
+  let focusCard = '';
+  if(u.role === 'csm'){
+    const watch = [...myCustomers].sort((a,b) => a.health - b.health).slice(0, 4);
+    focusCard = `<h2 class="section-h" style="margin-top:0">客户健康度关注</h2>
+      ${watch.map(c => `<a class="todo-row" href="#/customers/${c.id}">
+        <span class="badge bp${c.health<50?'1':c.health<70?'2':'3'}">${c.health}</span>
+        <span class="todo-text">${esc(c.name)} · 健康分 ${c.health} · 合同到期 ${c.contractEnd || '待确认'}</span>
+        <span class="ev-time">${c.status}</span></a>`).join('')}`;
+  } else if(u.role === 'sales'){
+    focusCard = `<h2 class="section-h" style="margin-top:0">商机阶段推进（我的）</h2>
+      ${oppTable(openOpps.slice(0, 5))}
+      ${openOpps.length > 5 ? `<p style="color:var(--muted);font-size:12.5px;padding:8px 14px">还有 ${openOpps.length - 5} 条在途商机，见客户详情页。</p>` : ''}`;
+  } else {
+    const p1 = openTickets.filter(t => t.priority === 'P1').slice(0, 3);
+    focusCard = `<h2 class="section-h" style="margin-top:0">全站风险概览</h2>
+      ${p1.length ? p1.map(t => `<a class="todo-row" href="#/tickets/${t.id}"><span class="badge bp1">P1</span><span class="todo-text">工单 ${t.id} · ${t.status}${t.title ? ' · ' + esc(t.title) : ''}</span><span class="ev-time">${fmtDT(t.updatedAt || t.createdAt)}</span></a>`).join('') : '<p style="color:var(--muted);font-size:13px;padding:14px">当前无未关闭 P1 工单。</p>'}
+      <p style="color:var(--muted);font-size:12.5px;padding:8px 14px 4px">风险客户 ${d.customers.filter(c => c.status === '风险').length} 家 · 全部客户 ${d.customers.length} 家</p>`;
+  }
+
+  const evBadge = ev => {
+    const cls = ev.type[0] === '客户' ? 'st-doing' : ev.type[0] === '工单' ? 'st-esc' : ev.type[0] === '商机' ? 'st-close' : 'st-wait';
+    return `<span class="badge ${cls}">${ev.type[0]}</span>`;
+  };
+
+  return `
+  <div class="card white" style="padding:18px 22px">
+    <div class="greet-hello">${greet}，${esc(u.name)}
+      <span class="badge" style="background:#FFF4E5;color:#8A5300">${esc(u.roleLabel)}</span>
+      <span class="badge" style="background:var(--surface);color:var(--muted)">演示用户</span>
+    </div>
+    <p class="page-desc" style="margin-top:4px">${dateStr} · ${u.role === 'csm' ? '今天也请留意客户健康度与续约节点，风险客户优先跟进。' : u.role === 'sales' ? '聚焦在途商机的阶段推进，两周内预计成交的商机重点准备。' : '关注全站风险事项与服务状态，P1 工单优先处理。'}</p>
+    <p style="color:var(--muted);font-size:11.5px;margin-top:6px">说明：本系统未接入真实账号体系，当前身份为右上角可切换的演示用户；个人指标由现有演示数据实时计算，不代表真实员工账号。</p>
+  </div>
+  <div class="grid kpi-grid" style="margin-top:16px">
+    ${kpis.map(k => `<div class="kpi"><div class="${kpiCls(k.hot)}">${k.n}</div><div class="kpi-label">${k.label}</div></div>`).join('')}
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start;margin-top:16px" id="meGrid">
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">今日待办（${todos.length}）</h2>
+      ${todos.length ? todos.map(t => `<a class="todo-row" href="${t.link}"><span class="badge ${t.cls}">${t.tag}</span><span class="todo-text">${esc(t.text)}</span><span class="ev-time">查看 →</span></a>`).join('')
+        : '<p style="color:var(--muted);font-size:13px;padding:14px">暂无需要立即处理的事项。</p>'}
+    </div>
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">最近动态</h2>
+      ${recentEvents.length ? recentEvents.map(ev => `<a class="ev-row" href="${ev.link}">${evBadge(ev)}<span class="ev-text">${esc(ev.text)}</span><span class="ev-time">${fmtDT(new Date(ev.at).toISOString())}</span></a>`).join('')
+        : '<p style="color:var(--muted);font-size:13px;padding:14px">暂无动态。</p>'}
+    </div>
+  </div>
+  <div class="card white" style="margin-top:16px">${focusCard}</div>`;
+};
+
 /* ---- 客户列表 ---- */
 Views.customers = () => {
   return `
@@ -1331,11 +1534,12 @@ function chatPanelHTML(){
     `}
   </div>
   <div id="chatWarnBar"></div>
-  <div class="chat-messages" id="chatMessages">
+  <div class="chat-messages" id="chatMessages" onscroll="onChatScroll()">
     ${s.messages.length ? s.messages.map(m => msgHTML(m)).join('') :
       `<div class="msg system"><div class="bubble" style="background:#fff">会话已创建。AI 客服服务接入后，这里将显示星衡 CRM 客户成功专家的回复；当前阶段可使用本窗口记录客户描述，并转人工建单。</div>
       <div class="meta"><span class="src-tag">系统提示</span>${fmtDT(new Date().toISOString())}</div></div>`}
   </div>
+  <button class="chat-jump" id="chatJumpLatest" onclick="jumpToLatest()">↓ 查看最新回复</button>
   <div class="chat-input">
     <textarea id="chatInput" placeholder="输入客户消息…（Enter 发送，Shift+Enter 换行）" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
     <button class="btn" onclick="sendChat()">发送</button>
@@ -1360,9 +1564,19 @@ async function sendChat(){
   s.messages.push(userMsg);
   Cloud.insertMessage(s.id, userMsg);
   input.value = '';
-  // 先渲染用户消息与系统占位
-  $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg system" id="pendingMsg"><div class="bubble">…</div><div class="meta">正在回复…</div></div>`;
-  scrollChat();
+  // 先渲染用户消息与系统占位；只在原在底部时滚到新消息，保留阅读位置
+  const el0 = $('#chatMessages');
+  const wasBottom = el0 && ChatScroll.nearBottom(el0);
+  const savedTop = el0 ? el0.scrollTop : 0;
+  el0.innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg system" id="pendingMsg"><div class="bubble">…</div><div class="meta">正在回复…</div></div>`;
+  if(wasBottom){
+    const anchor = document.getElementById('pendingMsg');
+    if(anchor) anchor.scrollIntoView({block:'end'});  // 刚好露出新消息，不强制更早内容
+    ChatScroll.save(el0);
+  } else {
+    el0.scrollTop = savedTop;   // 用户在翻阅历史：发送不打断阅读位置
+    ChatScroll.save(el0);
+  }
   // 多轮上下文：把当前会话已有消息作为 history 一并提供；客户会话附带客户上下文供 AI 参考
   const res = await AgentService.sendMessage(s.id, text, { customerId: s.customerId, customerInfo: s.customerId ? buildCustomerContext(s.customerId) : null, history: s.messages.filter(m=>m.role==='user'||m.role==='agent').map(m=>({role:m.role,text:m.text})) });
   $('#pendingMsg')?.remove();
@@ -1376,9 +1590,16 @@ async function sendChat(){
   s.messages.push(sysMsg);
   Cloud.insertMessage(s.id, sysMsg);
   Store.save();
-  $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('');
-  // 会话列表小字刷新
-  render(); // 重新渲染整个视图以同步左侧列表（保持当前会话）
+  // 滚动意图：回复前在底部 → 揭示回复开头（长回复不强制到底）；在翻阅 → 保持位置并提示
+  const el1 = $('#chatMessages');
+  if(el1 && ChatScroll.nearBottom(el1)){
+    chatJumpNext = 'reveal';
+  } else {
+    if(el1) ChatScroll.save(el1);
+    ChatScroll.newContent = true;
+    chatJumpNext = 'keep';
+  }
+  render(); // 重新渲染整个视图以同步左侧列表（滚动由 ChatScroll.afterRender 统一处理）
 }
 function applyTicketDraftToForm(d){
   // 将 AI 返回的十项工单草稿填入已打开的新建工单表单（仅 AI 会话来源的草稿）
@@ -1388,13 +1609,55 @@ function applyTicketDraftToForm(d){
   if(d.impactScope){ const sel = document.getElementById('t_scope'); if(sel) sel.value = d.impactScope; }
   if(d.suggestedTeam){ const sel = document.getElementById('t_team'); if(sel && [...sel.options].some(o=>o.value===d.suggestedTeam||o.textContent===d.suggestedTeam)) sel.value = d.suggestedTeam; }
 }
-function scrollChat(){ const el=$('#chatMessages'); if(el) el.scrollTop = el.scrollHeight; }
-function switchSession(id){ currentSessionId = id; render(); }
+/* ---- 聊天滚动：智能跟随，绝不重置阅读位置 ----
+   规则：用户在底部(±90px)→新内容平滑跟随；翻阅历史→保持位置并显示「查看最新回复」；
+   AI 回复到达→滚到回复开头(长回复不强制到底)；切会话/首次进入→贴底 */
+let chatJumpNext = true;   // true=贴底 | 'reveal'=揭示回复开头 | 'keep'=保持
+let prevChatMark = false;  // 上一帧是否处于 chat 视图（用于识别「从其它页进入聊天」）
+const ChatScroll = {
+  top: 0, atBottom: true, newContent: false,
+  nearBottom(el){ return el.scrollHeight - el.scrollTop - el.clientHeight < 90; },
+  save(el){ if(!el) return; this.top = el.scrollTop; this.atBottom = this.nearBottom(el); },
+  onScroll(){
+    const el = $('#chatMessages'); if(!el) return;
+    this.save(el);
+    if(this.atBottom) this.newContent = false;  // 用户自己回到底部 → 撤掉提示
+    this.paint(el);
+  },
+  /* render() 重建 DOM 后统一恢复滚动，任何重渲染都不再无条件贴底 */
+  afterRender(intent){
+    const el = $('#chatMessages'); if(!el) return;
+    if(intent === true){ el.scrollTop = el.scrollHeight; this.save(el); this.newContent = false; }
+    else if(intent === 'reveal'){
+      const last = el.lastElementChild;
+      if(last && last.classList.contains('msg')){ last.scrollIntoView({block:'start'}); }  // 回复开头进入视口顶；短回复自动被截断为贴底
+      else { el.scrollTop = el.scrollHeight; }
+      this.save(el);
+    }
+    else if(this.atBottom){ el.scrollTop = el.scrollHeight; }  // 跟随状态下的常规重渲染
+    else { el.scrollTop = this.top; }                            // 翻阅状态：精确恢复
+    this.paint(el);
+  },
+  paint(el){
+    const btn = $('#chatJumpLatest'); if(!btn || !el) return;
+    btn.style.display = (this.newContent && !this.nearBottom(el)) ? 'inline-flex' : 'none';
+  }
+};
+function onChatScroll(){ ChatScroll.onScroll(); }
+function jumpToLatest(){
+  const el = $('#chatMessages'); if(!el) return;
+  el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  ChatScroll.newContent = false;
+  setTimeout(() => { ChatScroll.save(el); ChatScroll.paint(el); }, 420);
+}
+function scrollChat(){ const el=$('#chatMessages'); if(el) el.scrollTop = el.scrollHeight; }  // 兼容保留：仅切会话等明确需要贴底处使用
+function switchSession(id){ currentSessionId = id; chatJumpNext = true; render(); }
 function newGlobalSession(){
   const s = { id:'s' + Date.now(), customerId: null, startedAt: new Date().toISOString(), messages: [] };
   Store.data.chatSessions.push(s);
   Store.save();
   currentSessionId = s.id;
+  chatJumpNext = true;
   render();
 }
 function bindSessionCustomer(cid){
@@ -1567,7 +1830,10 @@ Views.analytics = () => {
     <div class="kpi"><div class="kpi-num">${d.customers.length}</div><div class="kpi-label">企业客户</div></div>
     <div class="kpi"><div class="kpi-num blue">${total}</div><div class="kpi-label">工单总量</div></div>
     <div class="kpi"><div class="kpi-num red">${byP('P1')}</div><div class="kpi-label">P1 工单</div></div>
-    <div class="kpi" title="各客户席位数字相加（演示口径）"><div class="kpi-num">${d.customers.reduce((s,c)=>s+c.seats,0)}</div><div class="kpi-label">在册席位合计</div></div>
+    <div class="kpi" title="演示口径：全部客户合同席位数相加。它既不是注册用户数，也不是活跃用户数；已使用/未使用席位本演示系统未统计"><div class="kpi-num">${d.customers.reduce((s,c)=>s+(c.seats||0),0)}</div><div class="kpi-label">签约席位合计（演示）</div></div>
+  </div>
+  <div class="card white" style="padding:12px 16px;margin-top:0;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+    <p style="color:var(--muted);font-size:12.5px"><strong style="color:var(--ink)">指标说明：</strong>「签约席位合计」= 各演示客户合同席位数（customers 表 seats 字段）相加，属于<strong style="color:var(--ink)">合同授权口径</strong>。它不代表注册用户数（本系统无账号注册数据），也不代表活跃用户数；已开通/未使用席位本系统未统计，请勿当作真实运营数据引用。</p>
   </div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
     <div class="card white">
@@ -1816,6 +2082,7 @@ function saveTicket(){
  * 启动：先渲染本机缓存（秒开），再连接共享库并水合
  * ===================================================*/
 Store.init();
+renderDemoUserBox();  // 顶栏演示用户切换器（首次渲染）
 /* AI 状态探测 + 状态灯渲染（探测仅一次，避免反复调用消耗） */
 (async () => {
   await updateAiStatus();
