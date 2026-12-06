@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星衡 CRM 客户成功中心 · 虚构演示</title>
+<style>
+:root{
+  --bg:#FFFFFF; --surface:#F5F5F7; --ink:#1D1D1F; --muted:#6E6E73;
+  --accent:#0071E3; --accent-press:#0058b8; --border:#E5E5EA;
+  --p1:#E30000; --p2:#C93400; --p3:#6E6E73;
+  --ok:#1D8A4B; --warn-bg:#FFF4E5; --warn-ink:#8A5300; --warn-border:#F0D9B3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.65}
+a{color:var(--accent);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+/* ---------- header ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1200px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;white-space:nowrap}
+.logo svg{flex:none}
+.demo-badge{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:6px 13px;border-radius:8px;color:var(--ink);font-size:14px;white-space:nowrap}
+.nav a:hover{color:var(--accent)}
+.nav a.active{color:var(--accent);background:#EAF3FE}
+.ai-status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap;cursor:help;position:relative}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--p1);flex:none}
+.ai-status:hover .ai-pop{display:block}
+.ai-pop{display:none;position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;width:300px;box-shadow:0 8px 24px rgba(0,0,0,.1);font-size:12px;color:var(--muted);z-index:60}
+.ai-pop strong{color:var(--ink)}
+/* ---------- layout ---------- */
+main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh - 130px)}
+.page-title{font-size:28px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}
+.page-desc{color:var(--muted);margin-bottom:22px}
+.card{background:var(--surface);border-radius:14px;padding:22px}
+.card.white{background:#fff;border:1px solid var(--border)}
+.grid{display:grid;gap:16px}
+.kpi-grid{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.kpi{background:var(--surface);border-radius:14px;padding:18px 20px}
+.kpi-num{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.kpi-label{font-size:13px;color:var(--muted);margin-top:2px}
+.kpi-num.red{color:var(--p1)}
+.kpi-num.blue{color:var(--accent)}
+/* ---------- badges ---------- */
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.bp1{background:var(--p1);color:#fff}
+.bp2{background:var(--p2);color:#fff}
+.bp3{background:var(--p3);color:#fff}
+.st-wait{background:#EFEFF4;color:var(--ink)}
+.st-doing{background:#EAF3FE;color:var(--accent)}
+.st-esc{background:#FDEEE3;color:var(--p2)}
+.st-close{background:#E4F4E9;color:var(--ok)}
+.tier{font-size:12px;color:var(--muted)}
+/* ---------- table ---------- */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #EFEFF4;vertical-align:middle}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:#FAFAFC}
+td .sub{font-size:12px;color:var(--muted)}
+/* ---------- controls ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.toolbar input[type="search"]{flex:1;min-width:180px}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-size:14px;font-weight:600;border-radius:10px;padding:9px 18px}
+.btn:hover{background:var(--accent-press)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.danger{background:#fff;color:var(--p1);border:1px solid #F3C6C6}
+.btn.danger:hover{border-color:var(--p1)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+/* ---------- detail ---------- */
+.detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+.info-row{display:flex;padding:9px 0;border-bottom:1px solid #EFEFF4;font-size:14px}
+.info-row:last-child{border-bottom:none}
+.info-label{width:110px;color:var(--muted);flex:none}
+.healthbar{height:8px;border-radius:4px;background:#EFEFF4;overflow:hidden;margin-top:6px}
+.healthbar i{display:block;height:100%;border-radius:4px}
+.section-h{font-size:17px;font-weight:700;margin:26px 0 12px}
+.fieldblock{margin-bottom:14px}
+.fieldblock label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.fieldblock label em{font-style:normal;color:var(--p1)}
+.fieldblock input,.fieldblock select,.fieldblock textarea{width:100%}
+.fieldblock textarea{resize:vertical;min-height:64px}
+/* ---------- chat ---------- */
+.chat-layout{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start;height:calc(100vh - 215px);min-height:480px}
+.session-list{background:var(--surface);border-radius:14px;padding:10px;overflow-y:auto}
+.session-item{padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px}
+.session-item:hover{background:#ECECF1}
+.session-item.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.session-item .s-name{font-weight:600;font-size:13px}
+.session-item .s-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-panel{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;height:100%}
+.chat-head{padding:13px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
+.chat-warn{background:var(--warn-bg);border-bottom:1px solid var(--warn-border);color:var(--warn-ink);font-size:12.5px;padding:9px 18px;line-height:1.5}
+.chat-warn strong{font-weight:700}
+.chat-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;background:#FAFAFC}
+.msg{max-width:76%;display:flex;flex-direction:column}
+.msg .bubble{padding:10px 14px;border-radius:14px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg .meta{font-size:11px;color:var(--muted);margin-top:4px;padding:0 4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.system .bubble,.msg.agent .bubble{background:#fff;border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg.system{align-self:flex-start;align-items:flex-start}
+.src-tag{font-size:10px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-border)}
+.src-tag.agent{background:#E4F4E9;color:var(--ok);border-color:#C8E8D2}
+.chat-input{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--border);background:#fff}
+.chat-input textarea{flex:1;min-height:44px;max-height:120px;resize:none}
+.sys-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* ---------- analytics ---------- */
+.distrow{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+.dist-label{width:150px;color:var(--muted);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dist-bar{flex:1;height:22px;background:#EFEFF4;border-radius:6px;overflow:hidden}
+.dist-bar i{display:block;height:100%;border-radius:6px;min-width:2px}
+.dist-num{width:56px;text-align:right;font-weight:600;flex:none}
+/* ---------- modal & toast ---------- */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:16px;max-width:720px;width:100%;max-height:88vh;overflow-y:auto;padding:26px}
+.modal-h{font-size:20px;font-weight:700;margin-bottom:4px}
+.modal-sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;border-radius:10px;padding:10px 20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:200;max-width:80vw}
+#toast.show{opacity:1}
+#dashGrid{grid-template-columns:1fr 300px}
+@media (max-width:768px){ #dashGrid{grid-template-columns:1fr !important} }
+footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:16px}
+/* ---------- responsive ---------- */
+@media (max-width:768px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .detail-grid{grid-template-columns:1fr}
+  .chat-layout{grid-template-columns:1fr;height:auto}
+  .session-list{max-height:180px}
+  .chat-panel{height:70vh}
+  .msg{max-width:88%}
+  .dist-label{width:92px}
+  .topbar-inner{gap:10px}
+  .logo span.lname{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 5.9L21 9.3l-4.6 4.3L17.8 21 12 17.6 6.2 21l1.4-7.4L3 9.3l6.6-1.4L12 2z" fill="#0071E3"/></svg>
+      <span class="lname">星衡 CRM 客户成功中心</span>
+      <span class="demo-badge">虚构演示</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="ai-status" id="aiStatus">
+      <span class="ai-dot"></span><span id="aiStatusText">AI 服务未接入</span>
+      <div class="ai-pop">
+        <strong>AI 客服服务尚未接入</strong><br>
+        AgentService 当前使用 <strong>UnavailableAdapter</strong>，聊天窗不会生成 AI 回复。<br><br>
+        后续将按验证结果接入：<br>
+        ① OfficialAdapter（官方 API·待确认）<br>
+        ② LocalRuntimeAdapter（本机运行时接口·待 PoC）
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<footer>
+  星衡 CRM 为虚构产品演示环境（星衡科技·专业版 V5.2），不对应真实企业或实际客户服务。本应用全部客户、工单、会话数据均为虚构演示数据，仅保存在浏览器本地（localStorage）。
+</footer>
+
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+ * 工具
+ * ===================================================*/
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDT = iso => { const d = new Date(iso); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const fmtD = iso => fmtDT(iso).slice(0,10);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* =====================================================
+ * 种子数据（虚构演示数据；错误码与故障场景对齐
+ * 星衡 CRM 客户成功助手 Skill 知识库口径）
+ * ===================================================*/
+const SEED = {
+  version: 1,
+  customers: [
+    { id:'c001', name:'晨曦智造科技有限公司', industry:'智能制造', tier:'企业版', category:'KA 重点', seats:120, contractEnd:'2027-03-31', mrr:48000, health:52, status:'风险', csManager:'周亦岚', contactPerson:'高明远', contactPhone:'138****2041', contactEmail:'gaoMY@chenxizhizao.demo', lastActive:'2026-12-04T14:10:00', notes:'近 30 天工单集中在权限与导出问题；续约前需重点跟进。' },
+    { id:'c002', name:'云岫软件（上海）有限公司', industry:'软件与互联网', tier:'专业版', category:'成长', seats:45, contractEnd:'2027-06-30', mrr:15800, health:71, status:'稳定', csManager:'苏念青', contactPerson:'林晚秋', contactPhone:'139****7725', contactEmail:'linWQ@yunxiusoft.demo', lastActive:'2026-12-03T10:32:00', notes:'正在推进公海规则的团队内培训。' },
+    { id:'c003', name:'海川物流集团有限公司', industry:'物流运输', tier:'专业版', category:'KA 重点', seats:80, contractEnd:'2027-01-15', mrr:26800, health:66, status:'稳定', csManager:'周亦岚', contactPerson:'郑定邦', contactPhone:'137****9350', contactEmail:'zhengDB@haichuanwl.demo', lastActive:'2026-12-04T09:05:00', notes:'报表统计口径问题已解释关闭；持续关注报表加载体验。' },
+    { id:'c004', name:'南山医疗器械股份有限公司', industry:'医疗器械', tier:'企业版', category:'KA 重点', seats:200, contractEnd:'2026-12-31', mrr:72000, health:38, status:'风险', csManager:'沈望舒', contactPerson:'程若飞', contactPhone:'136****0618', contactEmail:'chengRF@nanshanmed.demo', lastActive:'2026-12-04T16:40:00', notes:'疑似数据丢失 P1 处理中；年末续约关键客户。' },
+    { id:'c005', name:'启明教育科技有限公司', industry:'教育培训', tier:'旗舰版', category:'成长', seats:150, contractEnd:'2027-09-30', mrr:39500, health:74, status:'扩张', csManager:'苏念青', contactPerson:'韩潇羽', contactPhone:'135****8842', contactEmail:'hanXY@qimingedu.demo', lastActive:'2026-12-03T15:20:00', notes:'新扩 3 个校区，正在批量开通账号。' },
+    { id:'c006', name:'沧澜环保工程有限公司', industry:'环保工程', tier:'专业版', category:'普通', seats:30, contractEnd:'2027-04-30', mrr:9600, health:69, status:'稳定', csManager:'沈望舒', contactPerson:'阮清和', contactPhone:'150****3376', contactEmail:'ruanQH@canglanhb.demo', lastActive:'2026-12-01T11:48:00', notes:'线索回收规则理解偏差已澄清一次。' },
+    { id:'c007', name:'桔子新零售（杭州）有限公司', industry:'零售电商', tier:'专业版', category:'成长', seats:60, contractEnd:'2027-02-28', mrr:22600, health:45, status:'风险', csManager:'周亦岚', contactPerson:'方叙白', contactPhone:'188****5109', contactEmail:'fangXB@juzi-xls.demo', lastActive:'2026-11-29T08:15:00', notes:'全员无法登录 P1 已升级，等待技术支持答复。' },
+    { id:'c008', name:'曜石智能装备有限公司', industry:'智能制造', tier:'企业版', category:'成长', seats:90, contractEnd:'2027-07-31', mrr:33900, health:80, status:'稳定', csManager:'苏念青', contactPerson:'凌焕文', contactPhone:'186****6920', contactEmail:'lingHW@yaoshi-equip.demo', lastActive:'2026-12-02T13:26:00', notes:'数据导出规范培训后工单量明显下降。' },
+    { id:'c009', name:'青野农业科技有限公司', industry:'农业科技', tier:'专业版', category:'普通', seats:25, contractEnd:'2026-12-20', mrr:8200, health:58, status:'稳定', csManager:'沈望舒', contactPerson:'麦见山', contactPhone:'175****2803', contactEmail:'maiJS@qingyeny.demo', lastActive:'2026-11-27T17:02:00', notes:'临近合同到期，12 月中启动续约沟通。' },
+    { id:'c010', name:'恒泽（深圳）律师事务所', industry:'专业服务', tier:'专业版', category:'普通', seats:40, contractEnd:'2027-05-31', mrr:14500, health:77, status:'稳定', csManager:'周亦岚', contactPerson:'裴聿之', contactPhone:'133****4471', contactEmail:'peiYZ@hengzelaw.demo', lastActive:'2026-12-02T10:11:00', notes:'对数据可见范围要求高，权限配置确认过两轮。' }
+  ],
+  tickets: [
+    { id:'T-241101', customerId:'c001', priority:'P1', status:'已升级', source:'ai-session', createdAt:'2026-11-20T09:47:00', updatedAt:'2026-11-24T10:20:00',
+      identityRole:'销售专员（客户自述「我是做销售的」；未提供工号，待确认）', problemDescription:'「我今天打开客户列表，看到了别的部门的客户，连跟进记录都能点开。」客户诉求：确认是不是系统故障，并说明数据会否泄露。', impactScope:'部分', confirmedFacts:'客户为销售专员角色；看到的数据属于另一大区销售名下；客户已按指引停留当前页面，未再点开他人数据。', attemptedSteps:'（按 P1 特殊规则未做验证性排查）已请客户保持当前页面并记录发现时间。', pendingInfo:'看到的数据类型与条数、发现时间前后的操作记录、涉及的部门范围。', emotionNotes:'客户语气慌张，重复确认「信息会不会泄露」；已安抚并告知按紧急问题处理。', suggestedActions:'【AI 建议】按数据安全流程核查该客户账号的数据范围配置与最近权限变更记录。', suggestedTeam:'技术支持团队' },
+    { id:'T-241104', customerId:'c004', priority:'P1', status:'处理中', source:'ai-session', createdAt:'2026-11-25T15:32:00', updatedAt:'2026-12-04T16:40:00',
+      identityRole:'系统管理员（客户描述其有「设置→用户管理」入口，推断为管理员；待确认工号）', problemDescription:'「我们有个销售说他上礼拜还在跟的三个大商机不见了，记录也查不到。」客户诉求：确认数据去向，能否恢复。', impactScope:'部分', confirmedFacts:'涉及 1 名销售的 3 个商机记录缺失；客户描述「无操作记录的情况下消失」；已排除筛选与权限原因（核对过一次）。', attemptedSteps:'筛选项与数据范围核对一次（按疑数据丢失规则只核对一次）；确认不在回收站与公海。', pendingInfo:'最后一次见到数据的准确时间、涉及商机名称与金额、该销售账号近 7 天登录记录。', emotionNotes:'管理员非常焦急，涉及年末大单；已明确不使用「应该能恢复」类承诺话术。', suggestedActions:'【AI 建议】技术支持核查商机数据操作日志，评估恢复可行性；暂不对外承诺恢复结果。', suggestedTeam:'技术支持团队' },
+    { id:'T-241108', customerId:'c007', priority:'P1', status:'已升级', source:'ai-session', createdAt:'2026-11-28T08:41:00', updatedAt:'2026-11-28T09:15:00',
+      identityRole:'销售主管（客户自称「带 12 个人的团队」；待确认账号角色）', problemDescription:'「今天早上开始全组都登不上系统，全是锁定提示。」客户诉求：尽快恢复全组使用。', impactScope:'全员', confirmedFacts:'多名成员同时无法登录；统一报错提示语为 E1002（账号锁定）；开始时间约 08:20。', attemptedSteps:'按 F02 全员无法登录规则未做逐人排查，直接收集影响人数、提示语、开始时间。', pendingInfo:'受影响的具体人数/部门范围、是否全员或部分部门、近期是否有统一修改密码动作。', emotionNotes:'主管情绪急躁，影响当天发货对账；已告知按紧急问题处理并安抚。', suggestedActions:'【AI 建议】技术支持核查是否存在批量锁定异常与统一触发源。', suggestedTeam:'技术支持团队' },
+    { id:'T-241112', customerId:'c005', priority:'P2', status:'处理中', source:'manual', createdAt:'2026-12-01T14:05:00', updatedAt:'2026-12-03T11:30:00',
+      identityRole:'系统管理员（CRM 管理后台账号，已确认角色）', problemDescription:'「多个校区主管反馈商机推进不了，点下一步保存又弹回原阶段。」客户诉求：恢复商机阶段推进功能。', impactScope:'部分', confirmedFacts:'多名成员（3 个校区共 7 人）同时无法推进商机；登录正常；提示语为「保存失败，请重试」。', attemptedSteps:'确认非个别的 E4001 类额度问题；已让客户记录失效操作、提示语、开始时间与影响部门。', pendingInfo:'浏览器控制台报错信息口径、是否全校区的销售都受影响。', emotionNotes:'客户语气平稳，但扩校区上线在即，时间上有压力。', suggestedActions:'【AI 建议】技术支持按关键流程中断（F10）核查商机推进服务与保存接口。', suggestedTeam:'技术支持团队' },
+    { id:'T-241118', customerId:'c006', priority:'P2', status:'待处理', source:'ai-session', createdAt:'2026-11-30T10:12:00', updatedAt:'2026-11-30T10:12:00',
+      identityRole:'销售（客户自述；未确认是否主管）', problemDescription:'「我的两条线索上周才跟进了，这周一看就被回收了，跟进记录明明没超 30 天。」客户诉求：解释回收原因，恢复线索。', impactScope:'个人', confirmedFacts:'线索进入「已回收」状态；客户提供的最后跟进日期距今 18 天；公司回收周期当前为默认 30 天。', attemptedSteps:'已确认线索在「已回收」列表；核对回收规则口径默认 30 天。', pendingInfo:'管理员是否近期修改过回收周期设置、线索名称与最后跟进日期明细。', emotionNotes:'客户略带质问语气，怀疑系统乱回收；已解释规则并说明周期内被回收属异常。', suggestedActions:'【AI 建议】按 F09 升级口径转技术支持核查周期内回收的触发逻辑。', suggestedTeam:'技术支持团队' },
+    { id:'T-241121', customerId:'c003', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-12-02T16:20:00', updatedAt:'2026-12-03T09:48:00',
+      identityRole:'销售经理（客户名片信息；已确认）', problemDescription:'「报表里的商机数量和商机列表对不上，差了一截，看哪个做汇报？」客户诉求：给出可信的汇报口径。', impactScope:'个人', confirmedFacts:'对比的是销售报表的商机数量指标与商机列表筛选后条数；两者时间范围不同（报表为本季度，列表为全部）。', attemptedSteps:'对照两处筛选条件（F06 第 3 步）：发现时间范围口径不一致；统一时间范围后数字一致。', pendingInfo:'无。', emotionNotes:'客户担心按错误数字做汇报，略焦虑；解释后表示认可。', suggestedActions:'【AI 建议】无需升级；建议团队内部统一「汇报取数先对齐筛选口径」。（已采纳）', suggestedTeam:'技术支持团队' },
+    { id:'T-241124', customerId:'c001', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-11-22T11:02:00', updatedAt:'2026-11-22T15:30:00',
+      identityRole:'系统管理员（有分配权限；已确认）', problemDescription:'「给新同事分配线索，一直报错分不下去。」客户诉求：让分配恢复正常。', impactScope:'个人', confirmedFacts:'报错提示语为 E4001（线索持有数达上限 200 条）；目标成员当前持有 207 条线索。', attemptedSteps:'按 F08 排查：确认为 E4001；引导其筛选「跟进中+待跟进」统计持有数；释放废线索后退回公海。', pendingInfo:'无。', emotionNotes:'客户对新员工入职节奏有压力，解决后表示满意。', suggestedActions:'【AI 建议】无需升级；建议管理员把公海回收规则维持 30 天并定期清理。（已解决）', suggestedTeam:'技术支持团队' },
+    { id:'T-241125', customerId:'c010', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-11-19T09:33:00', updatedAt:'2026-11-19T10:40:00',
+      identityRole:'销售主管（客户明确说明角色；已确认）', problemDescription:'「下属报说打不开某条客户档案，报无权限，但他名下的客户为什么打不开？」客户诉求：恢复该成员的查看权限。', impactScope:'个人', confirmedFacts:'报错为 E2002；该客户当前负责人并非该下属（已被公海回收后他人领取）。', attemptedSteps:'按 F04 排查：确认角色、清筛选、核对客户当前负责人，定位为客户归属变更。', pendingInfo:'无。', emotionNotes:'客户起初怀疑权限配置错误，定位后释疑。', suggestedActions:'【AI 建议】无需升级；向团队说明公海回收后的归属规则。（已解决）', suggestedTeam:'技术支持团队' },
+    { id:'T-241127', customerId:'c009', priority:'P3', status:'已关闭', source:'manual', createdAt:'2026-11-26T14:18:00', updatedAt:'2026-11-26T14:55:00',
+      identityRole:'普通用户（新入职销售；已确认）', problemDescription:'「忘记密码了收不到验证码，换手机也不行。」客户诉求：尽快重置密码。', impactScope:'个人', confirmedFacts:'短信被手机管家拦截归入垃圾短信；非 E1003 频繁发送限制。', attemptedSteps:'按 F03 排查：确认号码无误、检查垃圾短信箱，找到验证码。', pendingInfo:'无。', emotionNotes:'新人着急开通账号，语气急但配合。', suggestedActions:'【AI 建议】无需升级；建议 IT 侧把验证码号段加入白名单。（已解决）', suggestedTeam:'技术支持团队' },
+    { id:'T-241129', customerId:'c002', priority:'P2', status:'处理中', source:'ai-session', createdAt:'2026-12-03T09:52:00', updatedAt:'2026-12-03T09:52:00',
+      identityRole:'销售主管（自称带 6 人小组；待确认后台角色）', problemDescription:'「全组在公海点领取全部失败，页面也没报具体错误，转圈后就没反应。」客户诉求：恢复公海领取功能。', impactScope:'部分', confirmedFacts:'6 名成员同时无法领取；登录正常；非 E4001 报错（无提示语）。', attemptedSteps:'确认多名成员整体失效（区别于 F08 个体额度问题）；已收集失效操作、开始时间与影响部门。', pendingInfo:'是否有部分成员可领取、点击领取时网络请求状态。', emotionNotes:'客户语气冷静配合，愿意配合收集信息。', suggestedActions:'【AI 建议】按 F10 关键流程中断转技术支持核查公海领取服务。', suggestedTeam:'技术支持团队' },
+    { id:'T-241202', customerId:'c008', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-11-21T16:44:00', updatedAt:'2026-11-21T17:10:00',
+      identityRole:'系统管理员（后台导出权限；已确认）', problemDescription:'「导出全量客户列表报错导不出来。」客户诉求：能导出做年度盘点。', impactScope:'个人', confirmedFacts:'报错为 E3001（筛选结果超过 10000 行）；当前筛选结果约 2.7 万行。', attemptedSteps:'按口径先缩小筛选范围（时间、负责人）后成功导出。', pendingInfo:'无。', emotionNotes:'客户担心数据导不全；已说明上限规则与分批方法。', suggestedActions:'【AI 建议】无需升级；建议按年度分批导出。（已解决）', suggestedTeam:'技术支持团队' },
+    { id:'T-241203', customerId:'c001', priority:'P3', status:'已关闭', source:'manual', createdAt:'2026-11-27T10:30:00', updatedAt:'2026-11-27T11:02:00',
+      identityRole:'采购负责人（客户自述；商务对接待确认）', problemDescription:'「明年要扩 40 个席位，现在的折扣政策怎么样？」客户诉求：获取扩容报价与续约方案。', impactScope:'个人', confirmedFacts:'当前 120 席，企业版，合同 2027-03-31 到期；计划扩至 160 席。', attemptedSteps:'AI 客服按范围外引导处理（商务与价格类），未展开报价。', pendingInfo:'采购预算区间、需要的发票类型。', emotionNotes:'态度友善，同时询问了发票事项。', suggestedActions:'【AI 建议】转商务团队跟进报价与发票流程。（已转出）', suggestedTeam:'商务团队' },
+    { id:'T-241204', customerId:'c003', priority:'P3', status:'待处理', source:'ai-session', createdAt:'2026-12-04T09:05:00', updatedAt:'2026-12-04T09:05:00',
+      identityRole:'运营专员（客户自述；待确认）', problemDescription:'「销售报表这几天老是加载超时，提示报错，早上尤其明显。」客户诉求：稳定打开报表。', impactScope:'部分', confirmedFacts:'报错提示语为 E3002（报表加载超时）；早高峰时段集中出现。', attemptedSteps:'已建议缩短报表时间范围后可加载（临时替代操作可用）。', pendingInfo:'超时出现的具体时段分布、报表数据量级。', emotionNotes:'客户略不耐烦，表示「每天早上都要等」；已致歉并说明临时方案。', suggestedActions:'【AI 建议】若持续集中超时，建议技术支持核查报表服务早高峰负载。', suggestedTeam:'技术支持团队' },
+    { id:'T-241205', customerId:'c002', priority:'P2', status:'待处理', source:'manual', createdAt:'2026-12-04T14:16:00', updatedAt:'2026-12-04T14:16:00',
+      identityRole:'销售经理（客户自述「我带团队看报表」；推断为经理，待确认）', problemDescription:'「对齐了筛选条件之后，报表里的赢单金额还是和商机列表差了十几万，财务对不上账。」客户诉求：给财务一个可信的数字口径。', impactScope:'部分', confirmedFacts:'已按 F06 完成四步核查：筛选口径一致；统计口径（赢单按成交时间统计）已核对；等待 15 分钟刷新后对比时间切片仍不一致；金额缺失明显。', attemptedSteps:'筛选对照、口径核对、刷新延迟等待三次排查均已完成。', pendingInfo:'客户截图中报表与列表的具体数字、涉及的商机明细。', emotionNotes:'客户语气不满，涉及财务对账；已致歉并说明将升级处理。', suggestedActions:'【AI 建议】升级技术支持核查报表统计服务与商机列表数据一致性。', suggestedTeam:'技术支持团队' }
+  ],
+  chatSessions: []
+};
+
+/* =====================================================
+ * 数据层：localStorage 持久化 + JSON 导入导出
+ * ===================================================*/
+const STORE_KEY = 'xingheng_cs_center_v1';
+const Store = {
+  data: null,
+  load(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(raw){ this.data = JSON.parse(raw); } else { this.reset(false); }
+    }catch(e){ this.reset(false); }
+    // 结构兜底
+    this.data.customers = this.data.customers || [];
+    this.data.tickets = this.data.tickets || [];
+    this.data.chatSessions = this.data.chatSessions || [];
+  },
+  save(){ localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); },
+  reset(notify=true){
+    this.data = JSON.parse(JSON.stringify(SEED));
+    this.save();
+    if(notify){ toast('已重置为演示数据'); render(); }
+  },
+  exportJSON(){
+    const blob = new Blob([JSON.stringify(this.data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `xingheng-cs-center-backup-${fmtD(new Date().toISOString())}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    toast('已导出 JSON 备份');
+  },
+  importJSON(file){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const obj = JSON.parse(reader.result);
+        if(!Array.isArray(obj.customers) || !Array.isArray(obj.tickets)) throw new Error('格式不符');
+        confirmModal('导入确认', `将用该文件覆盖当前全部数据（客户 ${obj.customers.length} 家、工单 ${obj.tickets.length} 张、会话 ${(obj.chatSessions||[]).length} 个）。此操作不可撤销，确定导入吗？`, () => {
+          this.data = { version: 1, customers: obj.customers, tickets: obj.tickets, chatSessions: obj.chatSessions || [] };
+          this.save(); toast('导入完成'); render();
+        });
+      }catch(e){ toast('导入失败：文件不是有效的备份 JSON'); }
+    };
+    reader.readAsText(file);
+  },
+  customer(id){ return this.data.customers.find(c => c.id === id); },
+  ticketsOf(cid){ return this.data.tickets.filter(t => t.customerId === cid); }
+};
+
+/* =====================================================
+ * Agent 服务层（可替换核心）
+ * 统一接口：sendMessage(sessionId, message, context)
+ * 目前仅注册 UnavailableAdapter —— 诚实降级，
+ * 绝不生成拟 AI 内容。
+ * ===================================================*/
+const Adapters = {};
+function registerAdapter(name, adapter){ Adapters[name] = adapter; }
+
+registerAdapter('UnavailableAdapter', {
+  name: 'UnavailableAdapter',
+  available: false,
+  async sendMessage(sessionId, message, context){
+    await new Promise(r => setTimeout(r, 350)); // 模拟网络往返，非 AI 生成
+    return {
+      ok: false,
+      source: 'system',
+      reply:
+`AI 客服服务尚未接入，这是一条系统提示，不是 AI 回复。
+
+当前状态：
+· AgentService 使用 UnavailableAdapter（诚实降级模式）
+· 您的消息已保存在本会话记录中，不会丢失
+· 本系统不会生成任何模拟的 AI 客服回复
+
+您可以：
+1. 点击下方「转人工创建工单」，把刚才的描述直接带入工单，转交对应团队；
+2. 待官方专家调用 API 验证通过后，本窗口将接入真实专家（适配器可替换，界面无需改动）。`,
+      escalate: false
+    };
+  }
+});
+
+const AgentService = {
+  adapterName: 'UnavailableAdapter',
+  get adapter(){ return Adapters[this.adapterName]; },
+  get available(){ return this.adapter && this.adapter.available; },
+  async sendMessage(sessionId, message, context){
+    return this.adapter.sendMessage(sessionId, message, context);
+  }
+};
+
+/* =====================================================
+ * 路由与视图
+ * ===================================================*/
+const NAV = [
+  { hash:'#/dashboard', label:'工作台' },
+  { hash:'#/customers', label:'客户' },
+  { hash:'#/chat', label:'在线客服' },
+  { hash:'#/tickets', label:'工单' },
+  { hash:'#/analytics', label:'运营后台' }
+];
+function parseHash(){
+  const h = location.hash.slice(2) || 'dashboard';
+  const parts = h.split('/');
+  return { view: parts[0], param: parts[1] || null };
+}
+function setActiveNav(view){
+  const map = { dashboard:'dashboard', customers:'customers', customer:'customers', chat:'chat', tickets:'tickets', ticket:'tickets', analytics:'analytics' };
+  const cur = map[view] || 'dashboard';
+  $('#nav').innerHTML = NAV.map(n => `<a href="${n.hash}" class="${n.hash.slice(2)===cur?'active':''}">${n.label}</a>`).join('');
+}
+function render(){
+  const { view, param } = parseHash();
+  setActiveNav(view);
+  let target = view, arg = param;
+  if(view === 'customers' && param){ target = 'customer'; }
+  if(view === 'tickets' && param){ target = 'ticket'; }
+  const fn = Views[target] || Views.dashboard;
+  $('#view').innerHTML = fn(arg);
+  if(target === 'customers') renderCustomers();
+  if(target === 'tickets') renderTicketList();
+  if(target === 'chat') scrollChat();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', render);
+
+/* ---------- 通用小组件 ---------- */
+const prioBadge = p => `<span class="badge b${p.toLowerCase()}">${p}</span>`;
+const statusBadge = s => ({ '待处理':'st-wait','处理中':'st-doing','已升级':'st-esc','已关闭':'st-close' }[s] ? `<span class="badge ${({ '待处理':'st-wait','处理中':'st-doing','已升级':'st-esc','已关闭':'st-close' })[s]}">${s}</span>` : `<span class="badge st-wait">${s}</span>`);
+const healthColor = h => h >= 75 ? 'var(--ok)' : h >= 50 ? 'var(--p2)' : 'var(--p1)';
+const teamShort = t => t === '技术支持团队' ? '技术支持' : t === '客户成功团队（CSM）' ? 'CSM' : t === '商务团队' ? '商务' : t;
+
+function ticketRow(t){
+  const c = Store.customer(t.customerId);
+  return `<tr class="clickable" onclick="location.hash='#/tickets/${t.id}'">
+    <td><strong>${esc(t.id)}</strong><div class="sub">${fmtDT(t.createdAt)}</div></td>
+    <td>${esc(c ? c.name : '（未知客户）')}</td>
+    <td>${prioBadge(t.priority)}</td>
+    <td>${statusBadge(t.status)}</td>
+    <td class="tier">${esc(teamShort(t.suggestedTeam))}</td>
+    <td><div style="max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(t.problemDescription)}">${esc(t.problemDescription)}</div></td>
+  </tr>`;
+}
+function ticketTable(tickets){
+  return `<div class="card white tablewrap"><table>
+    <thead><tr><th>工单号</th><th>客户</th><th>优先级</th><th>状态</th><th>建议团队</th><th>问题描述</th></tr></thead>
+    <tbody>${tickets.length ? tickets.map(ticketRow).join('') : '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:30px">暂无符合条件的工单</td></tr>'}</tbody>
+  </table></div>`;
+}
+
+/* =====================================================
+ * 各视图
+ * ===================================================*/
+const Views = {};
+
+/* ---- 工作台 ---- */
+Views.dashboard = () => {
+  const d = Store.data;
+  const open = d.tickets.filter(t => t.status !== '已关闭').length;
+  const p1open = d.tickets.filter(t => t.priority === 'P1' && t.status !== '已关闭').length;
+  const recent = [...d.tickets].sort((a,b)=> new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0,6);
+  return `
+  <h1 class="page-title">工作台</h1>
+  <p class="page-desc">星衡 CRM 客户成功中心 · 虚构演示环境（数据保存在本地浏览器）</p>
+  <div class="grid kpi-grid">
+    <div class="kpi"><div class="kpi-num">${d.customers.length}</div><div class="kpi-label">企业客户</div></div>
+    <div class="kpi"><div class="kpi-num blue">${open}</div><div class="kpi-label">进行中工单</div></div>
+    <div class="kpi"><div class="kpi-num ${p1open?'red':''}">${p1open}</div><div class="kpi-label">未关闭 P1</div></div>
+    <div class="kpi"><div class="kpi-num" style="display:flex;align-items:center;gap:10px"><span class="ai-dot" style="width:12px;height:12px"></span><span style="font-size:17px">未接入</span></div><div class="kpi-label">AI 客服（UnavailableAdapter）</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 300px;align-items:start" id="dashGrid">
+    <div>
+      <h2 class="section-h" style="margin-top:0">最近更新的工单</h2>
+      ${ticketTable(recent)}
+    </div>
+    <div>
+      <h2 class="section-h" style="margin-top:0">快捷入口</h2>
+      <div class="card white" style="display:flex;flex-direction:column;gap:12px">
+        <p style="color:var(--muted);font-size:13px">常用操作</p>
+        <a class="btn sm" href="#/tickets" style="text-align:center">新建 / 处理工单</a>
+        <a class="btn sm ghost" href="#/customers" style="text-align:center">查看客户列表</a>
+        <a class="btn sm ghost" href="#/chat" style="text-align:center">AI 在线客服（未接入）</a>
+        <a class="btn sm ghost" href="#/analytics" style="text-align:center">运营管理后台</a>
+      </div>
+      <div class="card white" style="margin-top:16px">
+        <p style="font-weight:600;font-size:13px">AI 服务状态</p>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:6px">AI 客服聊天窗保留 AgentService 接口，当前未接入真实专家，不生成 AI 回复。接入进度取决于两条验证轨道：官方 API 客服确认、本机运行时接口 PoC。</p>
+      </div>
+    </div>
+  </div>`;
+};
+
+/* ---- 客户列表 ---- */
+Views.customers = () => {
+  return `
+  <h1 class="page-title">客户管理</h1>
+  <p class="page-desc">虚构 B2B 企业客户 ${Store.data.customers.length} 家，点击行查看详情</p>
+  <div class="toolbar">
+    <input type="search" id="cSearch" placeholder="搜索公司名称 / 联系人 / CSM…" oninput="renderCustomers()">
+    <select id="cIndustry" onchange="renderCustomers()"><option value="">全部行业</option>${[...new Set(Store.data.customers.map(c=>c.industry))].map(i=>`<option>${esc(i)}</option>`).join('')}</select>
+    <select id="cTier" onchange="renderCustomers()"><option value="">全部版本</option>${[...new Set(Store.data.customers.map(c=>c.tier))].map(i=>`<option>${esc(i)}</option>`).join('')}</select>
+  </div>
+  <div id="custList"></div>`;
+};
+function renderCustomers(){
+  const q = ($('#cSearch')?.value || '').trim().toLowerCase();
+  const ind = $('#cIndustry')?.value || '';
+  const tier = $('#cTier')?.value || '';
+  const list = Store.data.customers.filter(c =>
+    (!q || [c.name,c.contactPerson,c.csManager,c.industry].join(' ').toLowerCase().includes(q)) &&
+    (!ind || c.industry === ind) && (!tier || c.tier === tier)
+  );
+  $('#custList').innerHTML = `
+  <div class="card white tablewrap"><table>
+    <thead><tr><th>公司名称</th><th>行业</th><th>版本 / 席位</th><th>客户分级</th><th>健康分</th><th>客户状态</th><th>CSM</th><th>最近活跃</th></tr></thead>
+    <tbody>${list.length ? list.map(c => `
+      <tr class="clickable" onclick="location.hash='#/customers/${c.id}'">
+        <td><strong>${esc(c.name)}</strong><div class="sub">${esc(c.contactPerson)} · ${esc(c.contactPhone)}</div></td>
+        <td>${esc(c.industry)}</td>
+        <td><div>${esc(c.tier)}</div><div class="sub">${c.seats} 席</div></td>
+        <td>${esc(c.category)}</td>
+        <td style="min-width:120px"><div style="display:flex;justify-content:space-between;font-weight:600"><span>${c.health}</span></div><div class="healthbar"><i style="width:${c.health}%;background:${healthColor(c.health)}"></i></div></td>
+        <td>${c.status === '风险' ? '<span class="badge bp1" style="background:var(--p1)">风险</span>' : c.status === '扩张' ? '<span class="badge st-doing">扩张</span>' : '<span class="badge st-close">稳定</span>'}</td>
+        <td>${esc(c.csManager)}</td>
+        <td class="tier">${fmtD(c.lastActive)}</td>
+      </tr>`).join('') : '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:30px">没有匹配的客户</td></tr>'}
+    </tbody></table></div>`;
+}
+
+/* ---- 客户详情 ---- */
+Views.customer = (cid) => {
+  const c = Store.customer(cid);
+  if(!c) return `<h1 class="page-title">客户不存在</h1><p class="page-desc">该客户可能已被删除。<a href="#/customers">返回客户列表</a></p>`;
+  const ts = Store.ticketsOf(cid).sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+  const pCount = p => ts.filter(t=>t.priority===p).length;
+  return `
+  <a href="#/customers">&larr; 返回客户列表</a>
+  <h1 class="page-title" style="margin-top:10px">${esc(c.name)}</h1>
+  <p class="page-desc">${esc(c.industry)} · ${esc(c.tier)} · ${esc(c.category)}</p>
+  <div class="detail-grid">
+    <div>
+      <div class="card white">
+        <h2 class="section-h" style="margin-top:0">客户档案</h2>
+        <div class="info-row"><span class="info-label">主要联系人</span><span>${esc(c.contactPerson)} · ${esc(c.contactPhone)} · ${esc(c.contactEmail)}</span></div>
+        <div class="info-row"><span class="info-label">席位规模</span><span>${c.seats} 席 · ${esc(c.tier)}</span></div>
+        <div class="info-row"><span class="info-label">月度经常性收入</span><span>¥ ${c.mrr.toLocaleString()}（虚构）</span></div>
+        <div class="info-row"><span class="info-label">合同到期</span><span>${c.contractEnd}</span></div>
+        <div class="info-row"><span class="info-label">负责 CSM</span><span>${esc(c.csManager)}</span></div>
+        <div class="info-row"><span class="info-label">最近活跃</span><span>${fmtDT(c.lastActive)}</span></div>
+        <div class="info-row"><span class="info-label">备注</span><span>${esc(c.notes)}</span></div>
+      </div>
+      <h2 class="section-h">关联工单（${ts.length}）</h2>
+      ${ticketTable(ts)}
+    </div>
+    <div>
+      <div class="card white">
+        <h2 class="section-h" style="margin-top:0">健康度</h2>
+        <div style="font-size:32px;font-weight:700;color:${healthColor(c.health)}">${c.health}<span style="font-size:15px;color:var(--muted)"> / 100</span></div>
+        <div class="healthbar" style="height:10px"><i style="width:${c.health}%;background:${healthColor(c.health)}"></i></div>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:8px">健康分为虚构演示指标，综合工单密度、活跃与续约状态。</p>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <span class="badge bp1">P1 × ${pCount('P1')}</span>
+          <span class="badge bp2">P2 × ${pCount('P2')}</span>
+          <span class="badge bp3">P3 × ${pCount('P3')}</span>
+        </div>
+      </div>
+      <div class="card white" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+        <p style="font-weight:600;font-size:13px">快捷操作</p>
+        <a class="btn sm" href="#/chat/${c.id}">发起 AI 客服会话</a>
+        <button class="btn sm ghost" onclick="openTicketForm('${c.id}')">为该客户新建工单</button>
+      </div>
+    </div>
+  </div>`;
+};
+
+/* ---- AI 聊天 ---- */
+let currentSessionId = null;
+Views.chat = (cid) => {
+  if(cid){
+    let s = Store.data.chatSessions.find(x => x.customerId === cid);
+    if(!s){
+      s = { id:'s' + Date.now(), customerId: cid, startedAt: new Date().toISOString(), messages: [] };
+      Store.data.chatSessions.push(s); Store.save();
+    }
+    currentSessionId = s.id;
+  }
+  if(!currentSessionId && Store.data.chatSessions.length){
+    currentSessionId = Store.data.chatSessions[0].id;
+  }
+  return `
+  <h1 class="page-title">AI 在线客服</h1>
+  <p class="page-desc">按客户开展会话 · 消息保存在本地 · AgentService 当前适配器：UnavailableAdapter</p>
+  <div class="chat-layout">
+    <aside class="session-list">
+      <p style="font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px">会话（${Store.data.chatSessions.length}）</p>
+      ${Store.data.chatSessions.map(s => {
+        const c = Store.customer(s.customerId);
+        const last = s.messages[s.messages.length-1];
+        return `<div class="session-item ${s.id===currentSessionId?'active':''}" onclick="switchSession('${s.id}')">
+          <div class="s-name">${esc(c ? c.name : '未知客户')}</div>
+          <div class="s-sub">${last ? esc((last.role==='user'?'客户：':'系统：') + last.text.slice(0,26)) : '（暂无消息）'}</div>
+        </div>`;
+      }).join('')}
+      <div style="padding:10px 8px 4px">
+        <select id="newChatCustomer" style="width:100%;font-size:13px" onchange="if(this.value){location.hash='#/chat/'+this.value;}">
+          <option value="">+ 选择客户新建会话…</option>
+          ${Store.data.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+        </select>
+      </div>
+    </aside>
+    <section class="chat-panel" id="chatPanel">${chatPanelHTML()}</section>
+  </div>`;
+};
+function chatPanelHTML(){
+  if(!currentSessionId){
+    return `<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:40px">
+      <div><p style="font-weight:600;color:var(--ink)">尚未选择会话</p><p style="margin-top:6px">在左侧选择客户并「新建会话」，或从客户详情页发起。</p></div></div>`;
+  }
+  const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
+  const c = Store.customer(s.customerId);
+  return `
+  <div class="chat-head">
+    <strong>${esc(c ? c.name : '未知客户')}</strong>
+    <span class="tier"> · ${c ? esc(c.tier) : ''} · ${c ? esc(c.contactPerson) : ''}</span>
+  </div>
+  <div class="chat-warn"><strong>AI 服务尚未接入：</strong>当前聊天窗不会生成任何 AI 回复。您发送的消息会保存到本地会话记录，并可在需要时转为人工工单。</div>
+  <div class="chat-messages" id="chatMessages">
+    ${s.messages.length ? s.messages.map(m => msgHTML(m)).join('') :
+      `<div class="msg system"><div class="bubble" style="background:#fff">会话已创建。AI 客服服务接入后，这里将显示星衡 CRM 客户成功专家的回复；当前阶段可使用本窗口记录客户描述，并转人工建单。</div>
+      <div class="meta"><span class="src-tag">系统提示</span>${fmtDT(new Date().toISOString())}</div></div>`}
+  </div>
+  <div class="chat-input">
+    <textarea id="chatInput" placeholder="输入客户消息…（Enter 发送，Shift+Enter 换行）" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+    <button class="btn" onclick="sendChat()">发送</button>
+  </div>`;
+}
+function msgHTML(m){
+  const isAgent = m.role === 'agent';
+  const tag = m.role === 'user' ? '' : `<span class="src-tag ${isAgent?'agent':''}">${isAgent ? '专家回复' : '系统提示 · 非 AI 回复'}</span>`;
+  const actions = (m.role !== 'user' && m.showActions) ? `
+    <div class="sys-actions">
+      <button class="btn sm" onclick="openTicketForm('${(Store.data.chatSessions.find(x=>x.id===currentSessionId)||{}).customerId || ''}', null, '', true)">转人工创建工单</button>
+    </div>` : '';
+  return `<div class="msg ${m.role}"><div class="bubble">${esc(m.text)}${m.role!=='user'?actions:''}</div><div class="meta">${tag}${fmtDT(m.time)}</div></div>`;
+}
+async function sendChat(){
+  const input = $('#chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  if(!currentSessionId){ toast('请先在左侧选择或新建客户会话'); return; }
+  const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
+  s.messages.push({ role:'user', text, time:new Date().toISOString() });
+  input.value = '';
+  // 先渲染用户消息与系统占位
+  $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg system" id="pendingMsg"><div class="bubble">…</div><div class="meta">连接 AgentService</div></div>`;
+  scrollChat();
+  const res = await AgentService.sendMessage(s.id, text, { customerId: s.customerId });
+  $('#pendingMsg')?.remove();
+  window.__chatDraft = window.__chatDraft || {}; // 供「转人工创建工单」预填
+  const sysMsg = { role: res.source === 'agent' ? 'agent' : 'system', text: res.reply, time: new Date().toISOString(), showActions: !res.ok, draftUserText: text };
+  if(res.escalate){ sysMsg.text += '\n\n（该会话已标记升级信号，建议转人工建单并按 P 级处理。）'; }
+  sysMsg.draftUserText && (window.__chatDraft.lastUserText = sysMsg.draftUserText);
+  s.messages.push(sysMsg);
+  Store.save();
+  $('#chatMessages').innerHTML = s.messages.map(m=>msgHTML(m)).join('');
+  // 会话列表小字刷新
+  render(); // 重新渲染整个视图以同步左侧列表（保持当前会话）
+}
+function scrollChat(){ const el=$('#chatMessages'); if(el) el.scrollTop = el.scrollHeight; }
+function switchSession(id){ currentSessionId = id; render(); }
+window.addEventListener('hashchange', ()=>{ /* hash 变化时由 render 处理 */ });
+
+/* ---- 工单列表 ---- */
+let ticketFilters = { q:'', p:'', s:'', team:'' };
+Views.tickets = () => {
+  return `
+  <h1 class="page-title">工单管理</h1>
+  <p class="page-desc">十项升级工单模板与 P1/P2/P3 分级规则沿用「星衡 CRM 客户成功助手」Skill 口径 · 共 ${Store.data.tickets.length} 张</p>
+  <div class="toolbar">
+    <input type="search" placeholder="搜索工单号 / 客户 / 描述…" value="${esc(ticketFilters.q)}" oninput="ticketFilters.q=this.value;renderTicketList()" style="flex:1;min-width:180px">
+    <select onchange="ticketFilters.p=this.value;renderTicketList()">
+      <option value="">全部优先级</option>
+      ${['P1','P2','P3'].map(p=>`<option ${ticketFilters.p===p?'selected':''}>${p}</option>`).join('')}
+    </select>
+    <select onchange="ticketFilters.s=this.value;renderTicketList()">
+      <option value="">全部状态</option>
+      ${['待处理','处理中','已升级','已关闭'].map(s=>`<option ${ticketFilters.s===s?'selected':''}>${s}</option>`).join('')}
+    </select>
+    <select onchange="ticketFilters.team=this.value;renderTicketList()">
+      <option value="">全部团队</option>
+      ${['技术支持团队','客户成功团队（CSM）','商务团队'].map(t=>`<option ${ticketFilters.team===t?'selected':''}>${t}</option>`).join('')}
+    </select>
+    <button class="btn" onclick="openTicketForm()">新建工单</button>
+  </div>
+  <div id="ticketList"></div>`;
+};
+function renderTicketList(){
+  const f = ticketFilters;
+  const list = Store.data.tickets.filter(t => {
+    const c = Store.customer(t.customerId);
+    const hay = [t.id, c?c.name:'', t.problemDescription, t.suggestedTeam].join(' ').toLowerCase();
+    return (!f.q || hay.includes(f.q.toLowerCase())) && (!f.p || t.priority===f.p) && (!f.s || t.status===f.s) && (!f.team || t.suggestedTeam===f.team);
+  }).sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+  $('#ticketList').innerHTML = ticketTable(list);
+}
+
+/* ---- 工单详情 ---- */
+Views.ticket = (tid) => {
+  const t = Store.data.tickets.find(x=>x.id===tid);
+  if(!t) return `<h1 class="page-title">工单不存在</h1><p class="page-desc"><a href="#/tickets">返回工单列表</a></p>`;
+  const c = Store.customer(t.customerId);
+  const field = (label, val) => `<div class="info-row"><span class="info-label">${label}</span><span style="white-space:pre-wrap">${val ? esc(val) : '<span style="color:var(--muted)">待确认</span>'}</span></div>`;
+  const flow = [];
+  if(t.status==='待处理') flow.push(['开始处理','处理中']);
+  if(t.status==='处理中'){ flow.push(['标记已升级','已升级']); flow.push(['关闭工单','已关闭']); }
+  if(t.status==='已升级') flow.push(['关闭工单','已关闭']);
+  if(t.status!=='待处理') flow.push(['退回待处理','待处理']);
+  return `
+  <a href="#/tickets">&larr; 返回工单列表</a>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px">
+    <h1 class="page-title" style="margin:0">${esc(t.id)}</h1>
+    ${prioBadge(t.priority)} ${statusBadge(t.status)}
+  </div>
+  <p class="page-desc"><a href="#/customers/${t.customerId}">${esc(c?c.name:'未知客户')}</a> · 创建于 ${fmtDT(t.createdAt)} · 更新于 ${fmtDT(t.updatedAt)} · 来源：${t.source==='ai-session'?'AI 会话（工单向导预填）':'手动创建'}</p>
+  <div class="detail-grid">
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">升级工单 · 十项模板</h2>
+      ${field('1 · 身份与角色', t.identityRole)}
+      ${field('2 · 问题描述与诉求', t.problemDescription)}
+      ${field('3 · 影响范围', t.impactScope)}
+      <div class="info-row"><span class="info-label">4 · 紧急程度</span><span>${prioBadge(t.priority)}${t.priority==='P1'?'（数据安全风险 / 数据丢失 / 全团队无法登录）':t.priority==='P2'?'（关键业务流程中断）':'（功能咨询或个别受阻、有替代操作）'}</span></div>
+      ${field('5 · 已确认事实', t.confirmedFacts)}
+      ${field('6 · 已尝试操作', t.attemptedSteps)}
+      ${field('7 · 尚待确认', t.pendingInfo)}
+      ${field('8 · 情绪与备注', t.emotionNotes)}
+      ${field('9 · 建议处理事项', t.suggestedActions)}
+      ${field('10 · 建议团队', t.suggestedTeam)}
+    </div>
+    <div>
+      <div class="card white">
+        <h2 class="section-h" style="margin-top:0">操作</h2>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn" onclick="copyTicket('${t.id}')">复制工单摘要</button>
+          ${flow.map(([label,next])=>`<button class="btn ghost" onclick="setTicketStatus('${t.id}','${next}')">${label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="card white" style="margin-top:16px">
+        <p style="font-weight:600;font-size:13px">工单模板来源</p>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:6px">十项字段与 P1/P2/P3 口径取自「星衡 CRM 客户成功助手」Skill 的升级工单模板与术语表，本系统不另行定义规则。</p>
+      </div>
+    </div>
+  </div>`;
+};
+function ticketSummaryText(t){
+  const c = Store.customer(t.customerId);
+  const g = v => v && String(v).trim() ? v : '待确认';
+  return `星衡 CRM｜客户问题升级工单
+工单号：${t.id} ｜ 状态：${t.status}
+客户：${c ? c.name : '待确认'}
+1. 客户身份与角色：${g(t.identityRole)}
+2. 问题描述与客户诉求：${g(t.problemDescription)}
+3. 影响范围：${g(t.impactScope)}
+4. 紧急程度：${t.priority}（${t.priority==='P1'?'数据安全风险、数据丢失或全团队无法登录':t.priority==='P2'?'关键业务流程中断':'功能咨询或个别功能受阻且有替代操作'}）
+5. 已确认事实：${g(t.confirmedFacts)}
+6. 客户已尝试的操作：${g(t.attemptedSteps)}
+7. 尚待确认的信息：${g(t.pendingInfo)}
+8. 客户情绪与沟通备注：${g(t.emotionNotes)}
+9. 建议处理事项（AI 建议）：${g(t.suggestedActions)}
+10. 建议负责团队：${g(t.suggestedTeam)}`;
+}
+function copyTicket(tid){
+  const t = Store.data.tickets.find(x=>x.id===tid);
+  const text = ticketSummaryText(t);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast('工单摘要已复制到剪贴板')).catch(()=>fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('工单摘要已复制到剪贴板'); }catch(e){ toast('复制失败，请手动选择文本'); }
+  ta.remove();
+}
+function setTicketStatus(tid, status){
+  const t = Store.data.tickets.find(x=>x.id===tid);
+  t.status = status; t.updatedAt = new Date().toISOString();
+  Store.save(); toast(`工单 ${tid} 已${status}`); render();
+}
+
+/* ---- 运营后台 ---- */
+Views.analytics = () => {
+  const d = Store.data;
+  const byP = p => d.tickets.filter(t=>t.priority===p).length;
+  const byS = s => d.tickets.filter(t=>t.status===s).length;
+  const teams = ['技术支持团队','客户成功团队（CSM）','商务团队'];
+  const industries = [...new Set(d.customers.map(c=>c.industry))];
+  const riskCustomers = d.customers.filter(c=>c.status==='风险' || c.health < 50);
+  const dist = (label, n, total, color) => `<div class="distrow"><span class="dist-label">${esc(label)}</span><div class="dist-bar"><i style="width:${total? (n/total*100):0}%;background:${color}"></i></div><span class="dist-num">${n}</span></div>`;
+  const total = d.tickets.length;
+  const tColor = '#0071E3';
+  const iTotal = d.customers.length;  return `
+  <h1 class="page-title">运营管理后台</h1>
+  <p class="page-desc">全量虚构演示数据的聚合视图 · 数据来自本地 localStorage</p>
+  <div class="grid kpi-grid">
+    <div class="kpi"><div class="kpi-num">${d.customers.length}</div><div class="kpi-label">企业客户</div></div>
+    <div class="kpi"><div class="kpi-num blue">${total}</div><div class="kpi-label">工单总量</div></div>
+    <div class="kpi"><div class="kpi-num red">${byP('P1')}</div><div class="kpi-label">P1 工单</div></div>
+    <div class="kpi"><div class="kpi-num">${d.customers.reduce((s,c)=>s+c.seats,0)}</div><div class="kpi-label">总在册席位</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">工单优先级分布（P1/P2/P3）</h2>
+      ${dist('P1 紧急', byP('P1'), total, 'var(--p1)')}
+      ${dist('P2 高优先级', byP('P2'), total, 'var(--p2)')}
+      ${dist('P3 一般', byP('P3'), total, 'var(--p3)')}
+    </div>
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">工单状态分布</h2>
+      ${dist('待处理', byS('待处理'), total, 'var(--muted)')}
+      ${dist('处理中', byS('处理中'), total, 'var(--accent)')}
+      ${dist('已升级', byS('已升级'), total, 'var(--p2)')}
+      ${dist('已关闭', byS('已关闭'), total, 'var(--ok)')}
+    </div>
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">建议负责团队分布</h2>
+      ${teams.map(t=>dist(t, d.tickets.filter(x=>x.suggestedTeam===t).length, total, tColor)).join('')}
+    </div>
+    <div class="card white">
+      <h2 class="section-h" style="margin-top:0">客户行业分布</h2>
+      ${industries.map(i=>dist(i, d.customers.filter(c=>c.industry===i).length, iTotal, tColor)).join('')}
+    </div>
+  </div>
+  <h2 class="section-h">需重点关注的客户（健康分 &lt; 50 或状态为风险）</h2>
+  ${riskCustomers.length ? `<div class="card white tablewrap"><table>
+    <thead><tr><th>客户</th><th>健康分</th><th>状态</th><th>CSM</th><th>未关闭工单</th><th>操作</th></tr></thead>
+    <tbody>${riskCustomers.map(c=>{
+      const open = Store.ticketsOf(c.id).filter(t=>t.status!=='已关闭');
+      return `<tr><td><strong>${esc(c.name)}</strong><div class="sub">${esc(c.industry)} · ${esc(c.tier)}</div></td>
+      <td style="color:${healthColor(c.health)};font-weight:700">${c.health}</td>
+      <td>${c.status==='风险'?'<span class="badge bp1">风险</span>':'<span class="badge st-doing">扩张</span>'}</td>
+      <td>${esc(c.csManager)}</td>
+      <td>${open.length ? `${open.length}（${open.map(t=>t.priority).join(' / ')}）` : '0'}</td>
+      <td><a href="#/customers/${c.id}">查看 →</a></td></tr>`;
+    }).join('')}</tbody></table></div>` : '<div class="card white" style="color:var(--muted)">当前无风险客户。</div>'}
+  <h2 class="section-h">数据管理</h2>
+  <div class="card white" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <button class="btn" onclick="Store.exportJSON()">导出 JSON 备份</button>
+    <label class="btn ghost" style="display:inline-block">导入 JSON 备份<input type="file" accept="application/json" style="display:none" onchange="if(this.files[0])Store.importJSON(this.files[0])"></label>
+    <button class="btn danger" onclick="confirmModal('重置演示数据','将清空您在本地的全部修改（含会话与工单），恢复到初始演示数据。确定继续吗？',()=>Store.reset())">重置演示数据</button>
+    <span class="tier" style="margin-left:8px">localStorage 键：xingheng_cs_center_v1</span>
+  </div>`;
+};
+
+/* =====================================================
+ * 模态框：新建工单（十项字段）
+ * ===================================================*/
+function confirmModal(title, text, onOk, danger=true){
+  window.__confirmOk = onOk;
+  $('#modalRoot').innerHTML = `
+  <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="max-width:480px">
+      <div class="modal-h">${esc(title)}</div>
+      <p style="margin-top:10px;font-size:14px">${esc(text)}</p>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn ${danger?'':''}" style="${danger?'background:var(--p1)':''}" onclick="closeModal();window.__confirmOk&&window.__confirmOk()">确定</button>
+      </div>
+    </div>
+  </div>`;
+}
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+function openTicketForm(customerId, _a, _b, fromChat){
+  const c = customerId ? Store.customer(customerId) : null;
+  const customers = Store.data.customers;
+  const lastDraft = (fromChat && window.__chatDraft && window.__chatDraft.lastUserText) ? window.__chatDraft.lastUserText : '';
+  window.__chatDraft = {};
+  $('#modalRoot').innerHTML = `
+  <div class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-h">新建升级工单</div>
+      <div class="modal-sub">十项字段沿用「星衡 CRM 客户成功助手」Skill 模板；未知信息留空将显示为「待确认」，不会自动补全。</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
+        <div class="fieldblock"><label>客户 <em>*</em></label>
+          <select id="t_customer">
+            <option value="">请选择…</option>
+            ${customers.map(x=>`<option value="${x.id}" ${c&&c.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fieldblock"><label>优先级（P 级）<em>*</em></label>
+          <select id="t_priority">
+            <option value="P3">P3 一般（功能咨询、个别受阻、有替代操作）</option>
+            <option value="P2">P2 高优先级（关键业务流程中断）</option>
+            <option value="P1">P1 紧急（数据安全 / 数据丢失 / 全团队无法登录）</option>
+          </select>
+        </div>
+      </div>
+      <div class="fieldblock"><label>1 · 客户身份与角色（含推断依据或「待确认」）</label><textarea id="t_identity" placeholder="如：系统管理员（有「设置→用户管理」权限，推断为管理员；待确认）"></textarea></div>
+      <div class="fieldblock"><label>2 · 问题描述与客户诉求（客户原话提炼）<em>*</em></label><textarea id="t_problem" placeholder="如：「全组都登不上系统」——诉求：尽快恢复使用">${esc(lastDraft)}</textarea></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
+        <div class="fieldblock"><label>3 · 影响范围</label>
+          <select id="t_scope"><option>个人</option><option>部分</option><option>全员</option></select>
+        </div>
+        <div class="fieldblock"><label>10 · 建议负责团队</label>
+          <select id="t_team"><option>技术支持团队</option><option>客户成功团队（CSM）</option><option>商务团队</option></select>
+        </div>
+      </div>
+      <div class="fieldblock"><label>5 · 已确认事实</label><textarea id="t_facts" placeholder="对话中已验证的信息"></textarea></div>
+      <div class="fieldblock"><label>6 · 客户已尝试的操作</label><textarea id="t_attempted" placeholder="含排查结论"></textarea></div>
+      <div class="fieldblock"><label>7 · 尚待确认的信息</label><textarea id="t_pending" placeholder="逐条列出"></textarea></div>
+      <div class="fieldblock"><label>8 · 客户情绪与沟通备注（仅描述，不定级）</label><textarea id="t_emotion" placeholder="如：客户焦急，影响当天业务；已安抚"></textarea></div>
+      <div class="fieldblock"><label>9 · 建议处理事项（AI 建议）</label><textarea id="t_suggest" placeholder="注明为建议"></textarea></div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn" onclick="saveTicket()">保存工单</button>
+      </div>
+    </div>
+  </div>`;
+}
+function saveTicket(){
+  const cid = $('#t_customer').value;
+  const problem = $('#t_problem').value.trim();
+  if(!cid){ toast('请选择客户'); return; }
+  if(!problem){ toast('问题描述（第 2 项）为必填'); return; }
+  const t = {
+    id: 'T-' + String(Date.now()).slice(-6),
+    customerId: cid,
+    priority: $('#t_priority').value,
+    status: '待处理',
+    source: 'manual',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    identityRole: $('#t_identity').value.trim(),
+    problemDescription: problem,
+    impactScope: $('#t_scope').value,
+    confirmedFacts: $('#t_facts').value.trim(),
+    attemptedSteps: $('#t_attempted').value.trim(),
+    pendingInfo: $('#t_pending').value.trim(),
+    emotionNotes: $('#t_emotion').value.trim(),
+    suggestedActions: $('#t_suggest').value.trim(),
+    suggestedTeam: $('#t_team').value
+  };
+  Store.data.tickets.push(t);
+  Store.save();
+  closeModal();
+  toast(`工单 ${t.id} 已创建`);
+  location.hash = '#/tickets/' + t.id;
+}
+
+/* =====================================================
+ * 启动
+ * ===================================================*/
+Store.load();
+render();
+</script>
+</body>
+</html>
