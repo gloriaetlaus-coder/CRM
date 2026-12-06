@@ -42,13 +42,45 @@ const SYSTEM_RULES = `你是「星衡 CRM 客户成功中心」的 AI 客服助�
 
 【范围外话题】主动触达型客户成功、商务价格、SLA 赔偿、API/二次开发：说明超出客服范围并引导转向，不展开作答、不承诺赔偿。
 
-【输出格式（必须遵守）】只输出一个 JSON 对象，不要任何其他文字或代码块标记：
-{"reply":"给客户的回复（中文，专业稳重，称呼「您」，条目化作答）","priority":"P1|P2|P3","escalate":true|false,"ticketDraft":null 或 {"identityRole":"","problemDescription":"","impactScope":"个人|部分|全员","confirmedFacts":"","attemptedSteps":"","pendingInfo":"","emotionNotes":"","suggestedActions":"","suggestedTeam":""}}`;
+【输出格式（必须严格遵守）】只输出一个 json 对象（键名小写），不要任何代码块标记、不要在 JSON 外加任何文字；reply 必须是第一个键；reply 内的换行必须写成 \n 转义，不得出现裸换行：
+{"reply":"给客户的回复（中文，专业稳重，称呼「您」，条目化作答）","priority":"P1|P2|P3","escalate":true|false,"ticketDraft":null 或 {"identityRole":"","problemDescription":"","impactScope":"个人|部分|全员","confirmedFacts":"","attemptedSteps":"","pendingInfo":"","emotionNotes":"","suggestedActions":"","suggestedTeam":""}}
 
-function extractJSON(text: string): Record<string, unknown> | null {
-  try { return JSON.parse(text); } catch (_) { /* 继续尝试截取 */ }
+【多轮焦点】对话历史仅供理解上下文；请重点回应最新一条用户消息，不要重复回答或延续历史中的旧消息。`;
+
+/* 多层容错解析：确保前端永远拿到 reply 正文，绝不退化成显示原始 JSON */
+function parseModelOutput(content: string): Record<string, unknown> | null {
+  if (!content) return null;
+  let text = content.trim();
+  // 0) 剥掉 ```json 代码围栏
+  text = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+  // 1) 直接解析
+  try { const o = JSON.parse(text); if (o && typeof o === "object" && typeof o.reply === "string") return o; } catch (_) { /* 下一层 */ }
+  // 2) 截取首个 { 到最后一个 }
   const m = text.match(/\{[\s\S]*\}/);
-  if (m) { try { return JSON.parse(m[0]); } catch (_) { /* fallthrough */ } }
+  if (m) {
+    const cand = m[0];
+    try { const o = JSON.parse(cand); if (typeof o.reply === "string") return o; } catch (_) { /* 下一层 */ }
+    // 3) 修复字符串内的裸换行/制表符（JSON 非法的常见根因）后重试
+    let fixed = ""; let inStr = false; let esc = false;
+    for (const ch of cand) {
+      if (esc) { fixed += ch; esc = false; continue; }
+      if (ch === "\\") { fixed += ch; esc = true; continue; }
+      if (ch === '"') { inStr = !inStr; fixed += ch; continue; }
+      if (inStr && ch === "\n") { fixed += "\\n"; continue; }
+      if (inStr && ch === "\r") { continue; }
+      if (inStr && ch === "\t") { fixed += "\\t"; continue; }
+      fixed += ch;
+    }
+    try { const o = JSON.parse(fixed); if (typeof o.reply === "string") return o; } catch (_) { /* 下一层 */ }
+    // 4) 兑底：正则直接捕 reply 字段（容忍被 max_tokens 截断）
+    const rm = fixed.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    if (rm) {
+      const replyText = rm[1].replace(/\\n/g, "\n").replace(/\\t/g, "\t").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+      return { reply: replyText, priority: "P3", escalate: false, ticketDraft: null };
+    }
+  }
+  // 5) 非 JSON 纯文本回复：直接当正文用
+  if (!text.startsWith("{")) return { reply: text, priority: "P3", escalate: false, ticketDraft: null };
   return null;
 }
 
@@ -86,6 +118,8 @@ Deno.serve(async (req: Request) => {
     max_tokens: MAX_OUTPUT_TOKENS,
     temperature: 0.3,
     stream: false,
+    // JSON 输出模式：模型保证输出合法 JSON（提示词已含 json 字样）
+    response_format: { type: "json_object" },
   };
 
   let resp: Response;
@@ -112,10 +146,10 @@ Deno.serve(async (req: Request) => {
   const data = await resp.json();
   const content: string = data?.choices?.[0]?.message?.content ?? "";
 
-  let parsed = extractJSON(content);
-  if (!parsed) {
-    // 模型未按格式输出时兜底：原文回复、不做升级判断
-    parsed = { reply: content || "（模型返回为空）", priority: "P3", escalate: false, ticketDraft: null, _raw: true };
+  let parsed = parseModelOutput(content);
+  if (!parsed || typeof parsed.reply !== "string" || !parsed.reply.trim()) {
+    // 全部解析层失败：如实告知，不把原始 JSON 丢给前端
+    return json({ error: "parse_failed", message: "模型返回格式异常，请重试一次；若持续出现请联系管理员。" }, 502);
   }
 
   const priority = ["P1", "P2", "P3"].includes(String(parsed.priority)) ? parsed.priority : "P3";
