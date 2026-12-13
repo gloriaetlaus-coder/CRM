@@ -65,11 +65,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .upd-del-note{font-size:12.5px;color:var(--p2);background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;padding:8px 14px;margin:0 0 12px}
 .nav a:hover{color:var(--accent)}
 .nav a.active{color:var(--accent);background:#EAF3FE}
-.ai-status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap;cursor:help;position:relative}
-.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--p1);flex:none}
-.ai-status:hover .ai-pop{display:block}
-.ai-pop{display:none;position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;width:300px;max-width:calc(100vw - 24px);box-sizing:border-box;overflow-wrap:break-word;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.1);font-size:12px;color:var(--muted);line-height:1.6;z-index:60}
-.ai-pop strong{color:var(--ink)}
 /* ---------- layout ---------- */
 main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh - 130px)}
 .page-title{font-size:28px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}
@@ -171,13 +166,6 @@ td .sub{font-size:12px;color:var(--muted)}
 .session-list{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px;overflow-y:auto;position:relative}
 .sl-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px;font-size:14px;font-weight:700}
 .sl-head .new-chat{border-radius:999px;padding:5px 12px;font-size:12.5px}
-.new-chat-menu{display:none;position:absolute;top:44px;left:10px;right:10px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.12);z-index:8;max-height:320px;overflow-y:auto;padding:6px}
-.new-chat-menu.open{display:block}
-.new-chat-menu p{font-size:11px;color:var(--muted);padding:6px 10px 4px}
-.new-chat-menu button{display:block;width:100%;text-align:left;font-size:13px;padding:7px 10px;border-radius:8px;color:var(--ink)}
-.new-chat-menu button:hover{background:var(--surface)}
-.ncm-sep{border-top:1px solid var(--border);margin:5px 4px}
-.sl-tip{font-size:11px;color:var(--muted);padding:10px 8px 4px;line-height:1.5}
 .session-item{padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px}
 .session-item:hover{background:var(--surface)}
 .session-item.active{background:#EAF3FE}
@@ -198,16 +186,22 @@ td .sub{font-size:12px;color:var(--muted)}
 .bind-pop button{display:block;width:100%;text-align:left;font-size:13px;padding:7px 10px;border-radius:8px}
 .bind-pop button:hover{background:var(--surface)}
 .chat-warn{background:var(--warn-bg);border-bottom:1px solid var(--warn-border);color:var(--warn-ink);font-size:12.5px;padding:8px 18px;line-height:1.5}
-.chat-messages{flex:1;overflow-y:auto;padding:22px 0;display:flex;flex-direction:column;gap:16px;background:#fff}
-.msg{width:100%;max-width:720px;margin:0 auto;padding:0 24px;display:flex;flex-direction:column}
-.msg .bubble{padding:2px 0;border-radius:0;font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
-.msg .meta{font-size:11px;color:var(--muted);margin-top:6px;padding:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chat-messages{flex:1;overflow-y:auto;padding:26px 0 30px;display:flex;flex-direction:column;gap:20px;background:#fff}
+.msg{width:100%;max-width:760px;margin:0 auto;padding:0 26px;display:flex;flex-direction:column}
+.msg .bubble{padding:2px 0;border-radius:0;font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.msg .meta{font-size:11px;color:var(--muted);margin-top:7px;padding:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .msg.user{align-items:stretch}
-.msg.user .bubble{background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 16px;max-width:80%;margin-left:auto}
+.msg.user .bubble{background:var(--surface);color:var(--ink);border-radius:16px 16px 4px 16px;padding:11px 16px;max-width:78%;margin-left:auto}
 .msg.user{align-items:flex-end}
 .msg.user .meta{padding:0 4px}
 .msg.agent .bubble{color:var(--ink)}
 .msg.system .bubble{background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-ink);border-radius:12px;padding:10px 14px;font-size:13px}
+/* AI 正在输入：中性三点动画，不使用警示色，避免被误读为系统异常 */
+.msg.pending .bubble{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.msg.pending .bubble i{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.35;animation:typingdot 1.1s infinite ease-in-out}
+.msg.pending .bubble i:nth-child(2){animation-delay:.18s}
+.msg.pending .bubble i:nth-child(3){animation-delay:.36s}
+@keyframes typingdot{0%,70%,100%{opacity:.28;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
 .src-tag{font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 7px;background:var(--surface);color:var(--muted)}
 .src-tag.agent{background:#E4F4E9;color:var(--ok)}
 .chat-input{display:flex;gap:10px;padding:12px 18px 14px;border-top:1px solid var(--border);background:#fff}
@@ -245,6 +239,14 @@ td .sub{font-size:12px;color:var(--muted)}
 @media (max-width:768px){ #dashGrid{grid-template-columns:1fr !important} }
 footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:16px}
 /* ---------- responsive ---------- */
+/* 平板/窄桌面：769–1080px 之间导航不再被挤出可视区（此前只有 ≤768px 才换行） */
+@media (max-width:1080px){
+  .topbar-inner{flex-wrap:wrap;height:auto;padding:8px 18px;row-gap:6px;gap:10px}
+  .logo{order:1;flex:1;min-width:0}
+  .identity{order:2}
+  .nav{order:3;flex:0 0 100%;width:100%;overflow-x:auto}
+  .nav a{padding:7px 12px}
+}
 /* 手机端适配原则：仅新增 @media 规则，不改动任何桌面端样式；
    桌面端视觉与布局保持原样（1440px 已验收基线） */
 @media (max-width:768px){
@@ -355,7 +357,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);fon
 <main id="view"></main>
 
 <footer>
-  星衡 CRM 为虚构产品演示环境（星衡科技·专业版 V5.2），不对应真实企业或实际客户服务。本应用全部客户、商机、工单、会话数据均为虚构演示数据，保存在共享演示数据库，任何访客均可查看与修改，请勿填入任何真实信息。离线时自动使用本机缓存。
+  星衡 CRM 为虚构产品演示环境（星衡科技 · 专业版 V5.2），页面内客户、商机、工单与对话内容均为演示数据，不代表任何真实企业，请勿填入真实信息。
 </footer>
 
 <div id="modalRoot"></div>
@@ -396,9 +398,11 @@ const DEMO_USERS = [
 const COLLEAGUES = {
   csm:    ['苏念青', '沈望舒'],
   sales:  ['倪清和', '祁望津', '麦知远', '罗雁回', '白亦洲'],
-  support:['技术支持值班'],
+  support:[],
   admin:  []
 };
+/* 全部演示成员（建单指派负责人时用，避免出现界面上不存在的人名） */
+const ALL_MEMBERS = DEMO_USERS.map(u => u.name).concat(Object.values(COLLEAGUES).flat());
 const SCOPE_LABEL = { self:'只看我的', team:'我的团队', all:'全部数据' };
 
 function currentDemoUser(){
@@ -554,9 +558,16 @@ function scopeDataset(u, scope){
 function meDataset(u){ return scopeDataset(u); }
 /* 全局可见集（供客户/工单列表页与详情页复用，随身份与范围变化） */
 function visibleData(){ return scopeDataset(currentDemoUser()); }
-/* 某条记录是否属于当前身份可见范围 */
+/* 某条记录是否属于当前身份可见范围（列表与详情统一走这里，避免改地址直接访问） */
 function canSeeTicket(t){ const v = visibleData(); return v.myTickets.some(x => x.id === t.id); }
 function canSeeCustomer(c){ const v = visibleData(); return v.myCustomerIds.has(c.id); }
+function canSeeOpp(o){ const v = visibleData(); return v.myOpps.some(x => x.id === o.id); }
+/* 越权访问提示：说明原因并给出去处，不暴露记录内容 */
+function deniedView(backHash, label){
+  return `<h1 class="page-title">这条${label}不在你的可见范围</h1>
+  <p class="page-desc">当前演示身份只展示与本职工作相关的记录。如确实需要查看，可切换到系统管理员身份，或联系该记录的负责人。</p>
+  <a class="btn ghost" href="${backHash}">返回${label}列表</a>`;
+}
 /* 归属展示：本人 / 同事名下 / 他人 */
 function ownerTag(u, name){
   if(!name) return '';
@@ -573,12 +584,12 @@ const SEED = {
   version: 1,
   customers: [
     { id:'c001', name:'晨曦智造科技有限公司', industry:'智能制造', tier:'企业版', category:'KA 重点', seats:120, contractEnd:'2027-03-31', mrr:48000, health:52, status:'风险', csManager:'周亦岚', contactPerson:'高明远', contactPhone:'138****2041', contactEmail:'gaoMY@chenxizhizao.demo', lastActive:'2026-12-04T14:10:00', notes:'近 30 天工单集中在权限与导出问题；续约前需重点跟进。' },
-    { id:'c002', name:'云岫软件（上海）有限公司', industry:'软件与互联网', tier:'专业版', category:'成长', seats:45, contractEnd:'2027-06-30', mrr:15800, health:71, status:'稳定', csManager:'苏念青', contactPerson:'林晚秋', contactPhone:'139****7725', contactEmail:'linWQ@yunxiusoft.demo', lastActive:'2026-12-03T10:32:00', notes:'正在推进公海规则的团队内培训。' },
+    { id:'c002', name:'云岫软件（上海）有限公司', industry:'软件与互联网', tier:'专业版', category:'成长', seats:45, contractEnd:'2027-06-30', mrr:15800, health:71, status:'稳定', csManager:'苏念青', contactPerson:'林晚秋', contactPhone:'139****7725', contactEmail:'linWQ@yunxiusoft.demo', lastActive:'2026-12-03T10:32:00', notes:'正在推进客户分配规则的团队内培训。' },
     { id:'c003', name:'海川物流集团有限公司', industry:'物流运输', tier:'专业版', category:'KA 重点', seats:80, contractEnd:'2027-01-15', mrr:26800, health:66, status:'稳定', csManager:'周亦岚', contactPerson:'郑定邦', contactPhone:'137****9350', contactEmail:'zhengDB@haichuanwl.demo', lastActive:'2026-12-04T09:05:00', notes:'报表统计口径问题已解释关闭；持续关注报表加载体验。' },
     { id:'c004', name:'南山医疗器械股份有限公司', industry:'医疗器械', tier:'企业版', category:'KA 重点', seats:200, contractEnd:'2026-12-31', mrr:72000, health:38, status:'风险', csManager:'沈望舒', contactPerson:'程若飞', contactPhone:'136****0618', contactEmail:'chengRF@nanshanmed.demo', lastActive:'2026-12-04T16:40:00', notes:'疑似数据丢失 P1 处理中；年末续约关键客户。' },
     { id:'c005', name:'启明教育科技有限公司', industry:'教育培训', tier:'旗舰版', category:'成长', seats:150, contractEnd:'2027-09-30', mrr:39500, health:74, status:'扩张', csManager:'苏念青', contactPerson:'韩潇羽', contactPhone:'135****8842', contactEmail:'hanXY@qimingedu.demo', lastActive:'2026-12-03T15:20:00', notes:'新扩 3 个校区，正在批量开通账号。' },
-    { id:'c006', name:'沧澜环保工程有限公司', industry:'环保工程', tier:'专业版', category:'普通', seats:30, contractEnd:'2027-04-30', mrr:9600, health:69, status:'稳定', csManager:'沈望舒', contactPerson:'阮清和', contactPhone:'150****3376', contactEmail:'ruanQH@canglanhb.demo', lastActive:'2026-12-01T11:48:00', notes:'线索回收规则理解偏差已澄清一次。' },
-    { id:'c007', name:'桔子新零售（杭州）有限公司', industry:'零售电商', tier:'专业版', category:'成长', seats:60, contractEnd:'2027-02-28', mrr:22600, health:45, status:'风险', csManager:'周亦岚', contactPerson:'方叙白', contactPhone:'188****5109', contactEmail:'fangXB@juzi-xls.demo', lastActive:'2026-11-29T08:15:00', notes:'全员无法登录 P1 已升级，等待技术支持答复。' },
+    { id:'c006', name:'沧澜环保工程有限公司', industry:'环保工程', tier:'专业版', category:'普通', seats:30, contractEnd:'2027-04-30', mrr:9600, health:69, status:'稳定', csManager:'沈望舒', contactPerson:'阮清和', contactPhone:'150****3376', contactEmail:'ruanQH@canglanhb.demo', lastActive:'2026-12-01T11:48:00', notes:'客户数量上限规则理解偏差已澄清一次。' },
+    { id:'c007', name:'桔子新零售（杭州）有限公司', industry:'零售电商', tier:'专业版', category:'成长', seats:60, contractEnd:'2027-02-28', mrr:22600, health:45, status:'风险', csManager:'周亦岚', contactPerson:'方叙白', contactPhone:'188****5109', contactEmail:'fangXB@juzi-xls.demo', lastActive:'2026-11-29T08:15:00', notes:'全员无法登录的紧急工单已转交技术支持，等待答复。' },
     { id:'c008', name:'曜石智能装备有限公司', industry:'智能制造', tier:'企业版', category:'成长', seats:90, contractEnd:'2027-07-31', mrr:33900, health:80, status:'稳定', csManager:'苏念青', contactPerson:'凌焕文', contactPhone:'186****6920', contactEmail:'lingHW@yaoshi-equip.demo', lastActive:'2026-12-02T13:26:00', notes:'数据导出规范培训后工单量明显下降。' },
     { id:'c009', name:'青野农业科技有限公司', industry:'农业科技', tier:'专业版', category:'普通', seats:25, contractEnd:'2026-12-20', mrr:8200, health:58, status:'稳定', csManager:'沈望舒', contactPerson:'麦见山', contactPhone:'175****2803', contactEmail:'maiJS@qingyeny.demo', lastActive:'2026-11-27T17:02:00', notes:'临近合同到期，12 月中启动续约沟通。' },
     { id:'c010', name:'恒泽（深圳）律师事务所', industry:'专业服务', tier:'专业版', category:'普通', seats:40, contractEnd:'2027-05-31', mrr:14500, health:77, status:'稳定', csManager:'周亦岚', contactPerson:'裴聿之', contactPhone:'133****4471', contactEmail:'peiYZ@hengzelaw.demo', lastActive:'2026-12-02T10:11:00', notes:'对数据可见范围要求高，权限配置确认过两轮。' }
@@ -587,40 +598,40 @@ const SEED = {
     { id:'T-241101', customerId:'c001', priority:'P1', status:'已升级', source:'ai-session', createdAt:'2026-11-20T09:47:00', updatedAt:'2026-11-24T10:20:00',
       identityRole:'销售专员（客户自述「我是做销售的」；未提供工号，待确认）', problemDescription:'「我今天打开客户列表，看到了别的部门的客户，连跟进记录都能点开。」客户诉求：确认是不是系统故障，并说明数据会否泄露。', impactScope:'部分', confirmedFacts:'客户为销售专员角色；看到的数据属于另一大区销售名下；客户已按指引停留当前页面，未再点开他人数据。', attemptedSteps:'（按 P1 特殊规则未做验证性排查）已请客户保持当前页面并记录发现时间。', pendingInfo:'看到的数据类型与条数、发现时间前后的操作记录、涉及的部门范围。', emotionNotes:'客户语气慌张，重复确认「信息会不会泄露」；已安抚并告知按紧急问题处理。', suggestedActions:'【AI 建议】按数据安全流程核查该客户账号的数据范围配置与最近权限变更记录。', suggestedTeam:'技术支持团队' },
     { id:'T-241104', customerId:'c004', priority:'P1', status:'处理中', source:'ai-session', createdAt:'2026-11-25T15:32:00', updatedAt:'2026-12-04T16:40:00',
-      identityRole:'系统管理员（客户描述其有「设置→用户管理」入口，推断为管理员；待确认工号）', problemDescription:'「我们有个销售说他上礼拜还在跟的三个大商机不见了，记录也查不到。」客户诉求：确认数据去向，能否恢复。', impactScope:'部分', confirmedFacts:'涉及 1 名销售的 3 个商机记录缺失；客户描述「无操作记录的情况下消失」；已排除筛选与权限原因（核对过一次）。', attemptedSteps:'筛选项与数据范围核对一次（按疑数据丢失规则只核对一次）；确认不在回收站与公海。', pendingInfo:'最后一次见到数据的准确时间、涉及商机名称与金额、该销售账号近 7 天登录记录。', emotionNotes:'管理员非常焦急，涉及年末大单；已明确不使用「应该能恢复」类承诺话术。', suggestedActions:'【AI 建议】技术支持核查商机数据操作日志，评估恢复可行性；暂不对外承诺恢复结果。', suggestedTeam:'技术支持团队' },
+      identityRole:'系统管理员（客户描述其有「设置→用户管理」入口，推断为管理员；待确认工号）', problemDescription:'「我们有个销售说他上礼拜还在跟的三个大商机不见了，记录也查不到。」客户诉求：确认数据去向，能否恢复。', impactScope:'部分', confirmedFacts:'涉及 1 名销售的 3 个商机记录缺失；客户描述「无操作记录的情况下消失」；已排除筛选与权限原因（核对过一次）。', attemptedSteps:'筛选项与数据范围核对一次（按疑数据丢失规则只核对一次）；切到全部数据范围后仍未找到记录。', pendingInfo:'最后一次见到数据的准确时间、涉及商机名称与金额、该销售账号近 7 天登录记录。', emotionNotes:'管理员非常焦急，涉及年末大单；已明确不使用「应该能恢复」类承诺话术。', suggestedActions:'【AI 建议】技术支持核查商机数据操作日志，评估恢复可行性；暂不对外承诺恢复结果。', suggestedTeam:'技术支持团队' },
     { id:'T-241108', customerId:'c007', priority:'P1', status:'已升级', source:'ai-session', createdAt:'2026-11-28T08:41:00', updatedAt:'2026-11-28T09:15:00',
       identityRole:'销售主管（客户自称「带 12 个人的团队」；待确认账号角色）', problemDescription:'「今天早上开始全组都登不上系统，全是锁定提示。」客户诉求：尽快恢复全组使用。', impactScope:'全员', confirmedFacts:'多名成员同时无法登录；统一报错提示语为 E1002（账号锁定）；开始时间约 08:20。', attemptedSteps:'按 F02 全员无法登录规则未做逐人排查，直接收集影响人数、提示语、开始时间。', pendingInfo:'受影响的具体人数/部门范围、是否全员或部分部门、近期是否有统一修改密码动作。', emotionNotes:'主管情绪急躁，影响当天发货对账；已告知按紧急问题处理并安抚。', suggestedActions:'【AI 建议】技术支持核查是否存在批量锁定异常与统一触发源。', suggestedTeam:'技术支持团队' },
     { id:'T-241112', customerId:'c005', priority:'P2', status:'处理中', source:'manual', createdAt:'2026-12-01T14:05:00', updatedAt:'2026-12-03T11:30:00',
       identityRole:'系统管理员（CRM 管理后台账号，已确认角色）', problemDescription:'「多个校区主管反馈商机推进不了，点下一步保存又弹回原阶段。」客户诉求：恢复商机阶段推进功能。', impactScope:'部分', confirmedFacts:'多名成员（3 个校区共 7 人）同时无法推进商机；登录正常；提示语为「保存失败，请重试」。', attemptedSteps:'确认非个别的 E4001 类额度问题；已让客户记录失效操作、提示语、开始时间与影响部门。', pendingInfo:'浏览器控制台报错信息口径、是否全校区的销售都受影响。', emotionNotes:'客户语气平稳，但扩校区上线在即，时间上有压力。', suggestedActions:'【AI 建议】技术支持按关键流程中断（F10）核查商机推进服务与保存接口。', suggestedTeam:'技术支持团队' },
     { id:'T-241118', customerId:'c006', priority:'P2', status:'待处理', source:'ai-session', createdAt:'2026-11-30T10:12:00', updatedAt:'2026-11-30T10:12:00',
-      identityRole:'销售（客户自述；未确认是否主管）', problemDescription:'「我的两条线索上周才跟进了，这周一看就被回收了，跟进记录明明没超 30 天。」客户诉求：解释回收原因，恢复线索。', impactScope:'个人', confirmedFacts:'线索进入「已回收」状态；客户提供的最后跟进日期距今 18 天；公司回收周期当前为默认 30 天。', attemptedSteps:'已确认线索在「已回收」列表；核对回收规则口径默认 30 天。', pendingInfo:'管理员是否近期修改过回收周期设置、线索名称与最后跟进日期明细。', emotionNotes:'客户略带质问语气，怀疑系统乱回收；已解释规则并说明周期内被回收属异常。', suggestedActions:'【AI 建议】按 F09 升级口径转技术支持核查周期内回收的触发逻辑。', suggestedTeam:'技术支持团队' },
+      identityRole:'销售经理（客户自述；已确认）', problemDescription:'「上周导入的客户名单，这周查列表少了几条。」客户诉求：确认导入是否成功。', impactScope:'个人', confirmedFacts:'客户本次导入 24 条，系统结果提示成功 21 条、跳过 3 条；被跳过的 3 条客户名称与已有记录重复。', attemptedSteps:'核对导入结果提示的跳过原因；确认重名记录是否同一主体。', pendingInfo:'客户原始导入文件是否留档、重名记录的归属。', emotionNotes:'客户起初怀疑系统丢数据，核对提示后接受解释。', suggestedActions:'【AI 建议】技术支持核查该次导入明细，向客户说明重名记录的跳过规则。', suggestedTeam:'技术支持团队' },
     { id:'T-241121', customerId:'c003', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-12-02T16:20:00', updatedAt:'2026-12-03T09:48:00',
       identityRole:'销售经理（客户名片信息；已确认）', problemDescription:'「报表里的商机数量和商机列表对不上，差了一截，看哪个做汇报？」客户诉求：给出可信的汇报口径。', impactScope:'个人', confirmedFacts:'对比的是销售报表的商机数量指标与商机列表筛选后条数；两者时间范围不同（报表为本季度，列表为全部）。', attemptedSteps:'对照两处筛选条件（F06 第 3 步）：发现时间范围口径不一致；统一时间范围后数字一致。', pendingInfo:'无。', emotionNotes:'客户担心按错误数字做汇报，略焦虑；解释后表示认可。', suggestedActions:'【AI 建议】无需升级；建议团队内部统一「汇报取数先对齐筛选口径」。（已采纳）', suggestedTeam:'技术支持团队' },
     { id:'T-241124', customerId:'c001', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-11-22T11:02:00', updatedAt:'2026-11-22T15:30:00',
-      identityRole:'系统管理员（有分配权限；已确认）', problemDescription:'「给新同事分配线索，一直报错分不下去。」客户诉求：让分配恢复正常。', impactScope:'个人', confirmedFacts:'报错提示语为 E4001（线索持有数达上限 200 条）；目标成员当前持有 207 条线索。', attemptedSteps:'按 F08 排查：确认为 E4001；引导其筛选「跟进中+待跟进」统计持有数；释放废线索后退回公海。', pendingInfo:'无。', emotionNotes:'客户对新员工入职节奏有压力，解决后表示满意。', suggestedActions:'【AI 建议】无需升级；建议管理员把公海回收规则维持 30 天并定期清理。（已解决）', suggestedTeam:'技术支持团队' },
+      identityRole:'系统管理员（有分配权限；已确认）', problemDescription:'「给新同事分配客户，一直报错分不下去。」客户诉求：让分配恢复正常。', impactScope:'个人', confirmedFacts:'报错提示语为 E4001（单人负责客户数达上限 200 家）；目标成员当前名下已有 207 家客户。', attemptedSteps:'按 F08 排查：确认为 E4001；核对成员名下客户明细；建议先把长期未跟进的老客户改派他人，再重新分配。', pendingInfo:'无。', emotionNotes:'客户对新员工入职节奏有压力，解决后表示满意。', suggestedActions:'【AI 建议】无需升级；建议管理员定期核对各成员名下客户数量，避免集中分配给同一人。（已解决）', suggestedTeam:'技术支持团队' },
     { id:'T-241125', customerId:'c010', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-11-19T09:33:00', updatedAt:'2026-11-19T10:40:00',
-      identityRole:'销售主管（客户明确说明角色；已确认）', problemDescription:'「下属报说打不开某条客户档案，报无权限，但他名下的客户为什么打不开？」客户诉求：恢复该成员的查看权限。', impactScope:'个人', confirmedFacts:'报错为 E2002；该客户当前负责人并非该下属（已被公海回收后他人领取）。', attemptedSteps:'按 F04 排查：确认角色、清筛选、核对客户当前负责人，定位为客户归属变更。', pendingInfo:'无。', emotionNotes:'客户起初怀疑权限配置错误，定位后释疑。', suggestedActions:'【AI 建议】无需升级；向团队说明公海回收后的归属规则。（已解决）', suggestedTeam:'技术支持团队' },
+      identityRole:'销售主管（客户明确说明角色；已确认）', problemDescription:'「下属报说打不开某条客户档案，报无权限，但他名下的客户为什么打不开？」客户诉求：恢复该成员的查看权限。', impactScope:'个人', confirmedFacts:'报错为 E2002；该客户当前负责人已不是该下属（近期做过负责人调整）。', attemptedSteps:'按 F04 排查：确认角色、清筛选、核对客户当前负责人，定位为客户归属变更。', pendingInfo:'无。', emotionNotes:'客户起初怀疑权限配置错误，定位后释疑。', suggestedActions:'【AI 建议】无需升级；向团队说明客户负责人调整后列表可见范围随之变化。（已解决）', suggestedTeam:'技术支持团队' },
     { id:'T-241127', customerId:'c009', priority:'P3', status:'已关闭', source:'manual', createdAt:'2026-11-26T14:18:00', updatedAt:'2026-11-26T14:55:00',
       identityRole:'普通用户（新入职销售；已确认）', problemDescription:'「忘记密码了收不到验证码，换手机也不行。」客户诉求：尽快重置密码。', impactScope:'个人', confirmedFacts:'短信被手机管家拦截归入垃圾短信；非 E1003 频繁发送限制。', attemptedSteps:'按 F03 排查：确认号码无误、检查垃圾短信箱，找到验证码。', pendingInfo:'无。', emotionNotes:'新人着急开通账号，语气急但配合。', suggestedActions:'【AI 建议】无需升级；建议 IT 侧把验证码号段加入白名单。（已解决）', suggestedTeam:'技术支持团队' },
     { id:'T-241129', customerId:'c002', priority:'P2', status:'处理中', source:'ai-session', createdAt:'2026-12-03T09:52:00', updatedAt:'2026-12-03T09:52:00',
-      identityRole:'销售主管（自称带 6 人小组；待确认后台角色）', problemDescription:'「全组在公海点领取全部失败，页面也没报具体错误，转圈后就没反应。」客户诉求：恢复公海领取功能。', impactScope:'部分', confirmedFacts:'6 名成员同时无法领取；登录正常；非 E4001 报错（无提示语）。', attemptedSteps:'确认多名成员整体失效（区别于 F08 个体额度问题）；已收集失效操作、开始时间与影响部门。', pendingInfo:'是否有部分成员可领取、点击领取时网络请求状态。', emotionNotes:'客户语气冷静配合，愿意配合收集信息。', suggestedActions:'【AI 建议】按 F10 关键流程中断转技术支持核查公海领取服务。', suggestedTeam:'技术支持团队' },
+      identityRole:'销售主管（自称带 6 人小组；待确认后台角色）', problemDescription:'「全组在客户列表批量分配负责人全部失败，页面也没报具体错误，转圈后就没反应。」客户诉求：恢复批量分配功能。', impactScope:'部分', confirmedFacts:'6 名成员同时无法完成分配；登录正常；无 E4001 类明确提示语。', attemptedSteps:'确认多名成员整体失效（区别于 F08 个体额度问题）；已收集失效操作、开始时间与影响部门。', pendingInfo:'是否有部分成员可正常分配、点击分配时网络请求状态。', emotionNotes:'客户语气冷静配合，愿意配合收集信息。', suggestedActions:'【AI 建议】按 F10 关键流程中断转技术支持核查批量分配服务。', suggestedTeam:'技术支持团队' },
     { id:'T-241202', customerId:'c008', priority:'P3', status:'已关闭', source:'ai-session', createdAt:'2026-11-21T16:44:00', updatedAt:'2026-11-21T17:10:00',
       identityRole:'系统管理员（后台导出权限；已确认）', problemDescription:'「导出全量客户列表报错导不出来。」客户诉求：能导出做年度盘点。', impactScope:'个人', confirmedFacts:'报错为 E3001（筛选结果超过 10000 行）；当前筛选结果约 2.7 万行。', attemptedSteps:'按口径先缩小筛选范围（时间、负责人）后成功导出。', pendingInfo:'无。', emotionNotes:'客户担心数据导不全；已说明上限规则与分批方法。', suggestedActions:'【AI 建议】无需升级；建议按年度分批导出。（已解决）', suggestedTeam:'技术支持团队' },
     { id:'T-241203', customerId:'c001', priority:'P3', status:'已关闭', source:'manual', createdAt:'2026-11-27T10:30:00', updatedAt:'2026-11-27T11:02:00',
-      identityRole:'采购负责人（客户自述；商务对接待确认）', problemDescription:'「明年要扩 40 个席位，现在的折扣政策怎么样？」客户诉求：获取扩容报价与续约方案。', impactScope:'个人', confirmedFacts:'当前 120 席，企业版，合同 2027-03-31 到期；计划扩至 160 席。', attemptedSteps:'AI 客服按范围外引导处理（商务与价格类），未展开报价。', pendingInfo:'采购预算区间、需要的发票类型。', emotionNotes:'态度友善，同时询问了发票事项。', suggestedActions:'【AI 建议】转商务团队跟进报价与发票流程。（已转出）', suggestedTeam:'商务团队' },
+      identityRole:'采购负责人（客户自述；商务对接待确认）', problemDescription:'「明年要扩 40 个授权账号，现在的折扣政策怎么样？」客户诉求：获取扩容报价与续约方案。', impactScope:'个人', confirmedFacts:'当前合同授权账号 120 个，企业版，合同 2027-03-31 到期；计划扩至 160 个。', attemptedSteps:'AI 客服按范围外引导处理（商务与价格类），未展开报价。', pendingInfo:'采购预算区间、需要的发票类型。', emotionNotes:'态度友善，同时询问了发票事项。', suggestedActions:'【AI 建议】转商务团队跟进报价与发票流程。（已转出）', suggestedTeam:'商务团队' },
     { id:'T-241204', customerId:'c003', priority:'P3', status:'待处理', source:'ai-session', createdAt:'2026-12-04T09:05:00', updatedAt:'2026-12-04T09:05:00',
       identityRole:'运营专员（客户自述；待确认）', problemDescription:'「销售报表这几天老是加载超时，提示报错，早上尤其明显。」客户诉求：稳定打开报表。', impactScope:'部分', confirmedFacts:'报错提示语为 E3002（报表加载超时）；早高峰时段集中出现。', attemptedSteps:'已建议缩短报表时间范围后可加载（临时替代操作可用）。', pendingInfo:'超时出现的具体时段分布、报表数据量级。', emotionNotes:'客户略不耐烦，表示「每天早上都要等」；已致歉并说明临时方案。', suggestedActions:'【AI 建议】若持续集中超时，建议技术支持核查报表服务早高峰负载。', suggestedTeam:'技术支持团队' },
     { id:'T-241205', customerId:'c002', priority:'P2', status:'待处理', source:'manual', createdAt:'2026-12-04T14:16:00', updatedAt:'2026-12-04T14:16:00',
       identityRole:'销售经理（客户自述「我带团队看报表」；推断为经理，待确认）', problemDescription:'「对齐了筛选条件之后，报表里的赢单金额还是和商机列表差了十几万，财务对不上账。」客户诉求：给财务一个可信的数字口径。', impactScope:'部分', confirmedFacts:'已按 F06 完成四步核查：筛选口径一致；统计口径（赢单按成交时间统计）已核对；等待 15 分钟刷新后对比时间切片仍不一致；金额缺失明显。', attemptedSteps:'筛选对照、口径核对、刷新延迟等待三次排查均已完成。', pendingInfo:'客户截图中报表与列表的具体数字、涉及的商机明细。', emotionNotes:'客户语气不满，涉及财务对账；已致歉并说明将升级处理。', suggestedActions:'【AI 建议】升级技术支持核查报表统计服务与商机列表数据一致性。', suggestedTeam:'技术支持团队' }
   ],
   opportunities: [
-    { id:'o001', customerId:'c001', name:'2027 年度席位扩容（160 席）', amount:820000, stage:'方案报价', expectedCloseDate:'2027-01-31', lossReason:null, owner:'唐予安', createdAt:'2026-11-12T10:20:00' },
-    { id:'o002', customerId:'c001', name:'移动端 App 增购（80 用户）', amount:96000, stage:'需求确认', expectedCloseDate:'2026-12-31', lossReason:null, owner:'唐予安', createdAt:'2026-11-28T14:05:00' },
-    { id:'o003', customerId:'c002', name:'公海管理培训服务包', amount:28000, stage:'赢单', expectedCloseDate:'2026-11-30', lossReason:null, owner:'倪清和', createdAt:'2026-11-02T09:40:00' },
+    { id:'o001', customerId:'c001', name:'2027 年度授权账号扩容（至 160 个）', amount:820000, stage:'方案报价', expectedCloseDate:'2027-01-31', lossReason:null, owner:'唐予安', createdAt:'2026-11-12T10:20:00' },
+    { id:'o002', customerId:'c001', name:'移动端 App 增购（80 个授权账号）', amount:96000, stage:'需求确认', expectedCloseDate:'2026-12-31', lossReason:null, owner:'唐予安', createdAt:'2026-11-28T14:05:00' },
+    { id:'o003', customerId:'c002', name:'客户分配规则培训服务包', amount:28000, stage:'赢单', expectedCloseDate:'2026-11-30', lossReason:null, owner:'倪清和', createdAt:'2026-11-02T09:40:00' },
     { id:'o004', customerId:'c002', name:'报表定制开发', amount:65000, stage:'商务谈判', expectedCloseDate:'2026-12-20', lossReason:null, owner:'倪清和', createdAt:'2026-11-18T16:12:00' },
     { id:'o005', customerId:'c003', name:'物流行业模板适配', amount:120000, stage:'需求确认', expectedCloseDate:'2027-02-28', lossReason:null, owner:'祁望津', createdAt:'2026-11-21T11:00:00' },
-    { id:'o006', customerId:'c003', name:'年度续约（80 席）', amount:322000, stage:'商务谈判', expectedCloseDate:'2026-12-31', lossReason:null, owner:'祁望津', createdAt:'2026-10-30T10:15:00' },
-    { id:'o007', customerId:'c004', name:'经销商管理模块（200 席）', amount:1450000, stage:'初步接触', expectedCloseDate:'2027-03-31', lossReason:null, owner:'麦知远', createdAt:'2026-12-01T09:26:00' },
+    { id:'o006', customerId:'c003', name:'年度续约（80 个授权账号）', amount:322000, stage:'商务谈判', expectedCloseDate:'2026-12-31', lossReason:null, owner:'祁望津', createdAt:'2026-10-30T10:15:00' },
+    { id:'o007', customerId:'c004', name:'经销商管理模块（200 个授权账号）', amount:1450000, stage:'初步接触', expectedCloseDate:'2027-03-31', lossReason:null, owner:'麦知远', createdAt:'2026-12-01T09:26:00' },
     { id:'o008', customerId:'c005', name:'新校区账号批量开通（3 校区）', amount:210000, stage:'赢单', expectedCloseDate:'2026-12-05', lossReason:null, owner:'罗雁回', createdAt:'2026-11-15T13:30:00' },
     { id:'o009', customerId:'c005', name:'家校沟通插件试点', amount:48000, stage:'初步接触', expectedCloseDate:'2027-04-30', lossReason:null, owner:'罗雁回', createdAt:'2026-11-29T15:45:00' },
     { id:'o010', customerId:'c008', name:'设备服务工单联动方案', amount:186000, stage:'方案报价', expectedCloseDate:'2027-01-20', lossReason:null, owner:'白亦洲', createdAt:'2026-11-19T10:08:00' },
@@ -703,7 +714,7 @@ const AI_ERROR_TEXT = {
   knowledge_missing: 'AI 知识库加载异常',
   bad_request: 'AI 请求内容异常'
 };
-function aiErrorText(err, status){ return AI_ERROR_TEXT[err] || ('AI 服务暂时不可用（' + (err || status || '未知原因') + '）'); }
+function aiErrorText(err){ return AI_ERROR_TEXT[err] || 'AI 服务暂时不可用，请稍后重试。'; }
 
 const Cloud = {
   rowToCustomer: r => ({ id:r.id, name:r.name, industry:r.industry, tier:r.tier, category:r.category, seats:r.seats, contractEnd:r.contractEnd, mrr:Number(r.mrr||0), health:r.health, status:r.status, csManager:r.csManager, contactPerson:r.contactPerson, contactPhone:r.contactPhone, contactEmail:r.contactEmail, lastActive:r.lastActive, notes:r.notes }),
@@ -1094,7 +1105,7 @@ registerAdapter('EdgeAdapter', {
       });
       data = await res.json();
     }catch(e){
-      return { ok:false, source:'system', reply:`AI 服务连接失败（${e.message || e}）。这是一条系统提示，不是 AI 回复。您的消息已保存在本会话中；可稍后重试或转人工创建工单。`, escalate:false };
+      return { ok:false, source:'system', reply:'AI 服务暂时连不上。这是一条系统提示，不是 AI 回复。您的消息已保存在本会话中；可稍后重试，或转人工创建工单。', escalate:false };
     }
     if(!res.ok || !data.ok){
       const friendly = {
@@ -1102,8 +1113,8 @@ registerAdapter('EdgeAdapter', {
         key_not_configured: 'AI 服务尚未完成配置（服务端密钥缺失）。',
         invalid_key: 'AI 服务密钥配置有误，请联系管理员检查。',
         rate_limited: '请求过于频繁，请稍后再试。'
-      }[data.error] || aiErrorText(data.error, res.status);
-      return { ok:false, source:'system', reply: friendly + '当前为系统提示，非 AI 回复。您可稍后重试，或点击下方「转人工创建工单」。', escalate:false };
+      }[data.error] || aiErrorText(data.error);
+      return { ok:false, source:'system', reply: friendly + ' 这是一条系统提示，不是 AI 回复。您可稍后重试，或点击下方「转人工创建工单」。', escalate:false };
     }
     return {
       ok: true,
@@ -1294,6 +1305,8 @@ function render(){
   currentQuery = query || {};
   /* 运营后台仅管理员可访问 */
   if(view === 'analytics' && currentDemoUser().role !== 'admin'){ location.hash = '#/me'; return; }
+  /* 离开聊天页时清掉预选客户，避免下次进入串到别的客户上 */
+  if(view !== 'chat') pendingChatCustomer = null;
   /* 进入对应模块即视为已读该模块的更新提醒（仅清除角标，记录上的标记保留） */
   if(view === 'customers' || view === 'customer'){ UpdateTracker.markSeen('customers'); UpdateTracker.markSeen('opportunities'); }
   if(view === 'tickets' || view === 'ticket'){ UpdateTracker.markSeen('tickets'); }
@@ -1316,8 +1329,8 @@ function render(){
 window.addEventListener('hashchange', render);
 
 /* ---------- 通用小组件 ---------- */
-const statusBadge = s => { const map = { '待处理':'st-wait','处理中':'st-doing','已升级':'st-esc','已关闭':'st-close','待客户确认':'st-doing','已撤回':'st-wait' }; const txt = (typeof STATUS_TEXT !== 'undefined' && STATUS_TEXT[s]) ? STATUS_TEXT[s] : s; return map[s] ? `<span class="badge ${map[s]}" title="${s === '已升级' ? '数据库原始状态「已升级」= 已转交技术支持处理' : ''}">${txt}</span>` : `<span class="badge st-wait">${txt}</span>`; };
-const healthColor = h => h >= 75 ? 'var(--ok)' : h >= 50 ? 'var(--p2)' : 'var(--p1)';
+const STATUS_HINT = { '待处理':'等待负责人开始处理','处理中':'负责人正在处理，可补充进展','待客户确认':'已给出处理结果，等待客户确认是否解决','已升级':'已转交技术支持团队处理','已关闭':'问题已解决或无需继续处理','已撤回':'提交人已撤回，历史记录保留' };
+const statusBadge = s => { const map = { '待处理':'st-wait','处理中':'st-doing','已升级':'st-esc','已关闭':'st-close','待客户确认':'st-doing','已撤回':'st-wait' }; const txt = (typeof STATUS_TEXT !== 'undefined' && STATUS_TEXT[s]) ? STATUS_TEXT[s] : s; return map[s] ? `<span class="badge ${map[s]}" title="${esc(STATUS_HINT[s] || '')}">${txt}</span>` : `<span class="badge st-wait">${txt}</span>`; };
 const teamShort = t => t === '技术支持团队' ? '技术支持' : t === '客户成功团队（CSM）' ? 'CSM' : t === '商务团队' ? '商务' : t;
 
 function ticketRow(t){
@@ -1423,7 +1436,7 @@ function openCustomerEdit(cid){
         <div class="fieldblock"><label>客户分级</label><input id="e_category" value="${esc(c.category)}"></div>
         <div class="fieldblock"><label>授权账号数（合同约定）</label><input id="e_seats" type="number" value="${c.seats}"></div>
         <div class="fieldblock"><label>合同到期日</label><input id="e_contract" type="date" value="${c.contractEnd||''}"></div>
-        <div class="fieldblock"><label>月收入（元，虚构）</label><input id="e_mrr" type="number" value="${c.mrr}"></div>
+        <div class="fieldblock"><label>月收入（元）</label><input id="e_mrr" type="number" value="${c.mrr}"></div>
         <div class="fieldblock"><label>客户状态</label>
           <select id="e_status">${['稳定','风险','扩张'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select>
         </div>
@@ -1431,8 +1444,8 @@ function openCustomerEdit(cid){
           <select id="e_csm"><option value="">待确认</option>${[...new Set(DEMO_USERS.map(x => x.name).concat(Object.values(COLLEAGUES).flat()))].map(n=>`<option ${n===c.csManager?'selected':''}>${esc(n)}</option>`).join('')}</select>
         </div>
         <div class="fieldblock"><label>主要联系人</label><input id="e_person" value="${esc(c.contactPerson)}"></div>
-        <div class="fieldblock"><label>联系电话（虚构）</label><input id="e_phone" value="${esc(c.contactPhone)}"></div>
-        <div class="fieldblock" style="grid-column:1/-1"><label>联系邮箱（虚构）</label><input id="e_email" value="${esc(c.contactEmail)}"></div>
+        <div class="fieldblock"><label>联系电话</label><input id="e_phone" value="${esc(c.contactPhone)}"></div>
+        <div class="fieldblock" style="grid-column:1/-1"><label>联系邮箱</label><input id="e_email" value="${esc(c.contactEmail)}"></div>
         <div class="fieldblock" style="grid-column:1/-1"><label>备注</label><textarea id="e_notes">${esc(c.notes)}</textarea></div>
       </div>
       <div class="modal-actions">
@@ -1512,6 +1525,16 @@ Views.me = () => {
   const DUE = (iso, days) => { if(!iso) return false; const t = new Date(String(iso).length === 10 ? iso + 'T23:59:59' : iso).getTime() - Date.now(); return t > 0 && t < days * 86400000; };
   const custName = cid => (Store.customer(cid) || {}).name || '未关联客户';
   const isMine = t => t.createdBy === u.id || t.owner === u.name;
+  /* 工单响应截止：按优先级对应的服务时限，从创建时间推算（口径在卡片上写清，不臆造真实 SLA） */
+  const SLA_DAYS = { P1:0, P2:2, P3:5 };
+  const ticketDue = t => {
+    const base = new Date(t.createdAt).getTime() + (SLA_DAYS[t.priority] || 5) * 86400000;
+    const days = Math.ceil((base - Date.now()) / 86400000);
+    if(days <= 0) return '今天到期';
+    if(days === 1) return '明天';
+    if(days <= 7) return '本周内';
+    return fmtD(new Date(base).toISOString());
+  };
 
   /* ---- 今日待办：事项 + 关联客户 + 截止 + 状态 + 下一步 ---- */
   const todos = [];
@@ -1524,7 +1547,7 @@ Views.me = () => {
       cls: 'b' + t.priority.toLowerCase(), tag: t.priority,
       title: (t.title || String(t.problemDescription || '').slice(0, 30)) + '（' + t.id + '）',
       sub: custName(t.customerId) + ' · ' + t.status + ' · 更新 ' + fmtD(t.updatedAt || t.createdAt),
-      due: t.priority === 'P1' ? '今天' : '本周内',
+      due: ticketDue(t),
       next: t.status === '待处理' ? '开始处理' : t.status === '处理中' ? '推进并记录进展' : t.status === '待客户确认' ? '跟进确认结果' : '跟进处理',
       link: '#/tickets/' + t.id }));
   myCustomers.filter(c => c.status === '风险').slice(0, 3).forEach(c => todos.push({
@@ -1564,9 +1587,9 @@ Views.me = () => {
   myTickets.forEach(t => (t.actionLog || []).slice(0, 3).forEach(e => {
     events.push({ at:new Date(e.at).getTime(), kind:'工单', text: t.id + '：' + e.type + (e.detail ? '（' + e.detail + '）' : ''), by: e.byName, link: '#/tickets/' + t.id });
   }));
-  myTickets.filter(t => t.source === 'ai-session' || true).forEach(t => {
+  myTickets.forEach(t => {
     if(new Date(t.createdAt).getTime() > Date.now() - 30*86400000){
-      events.push({ at:new Date(t.createdAt).getTime(), kind:'工单', text: '客户提交工单 ' + t.id + '：' + (t.title || String(t.problemDescription||'').slice(0,26)), by: '', link: '#/tickets/' + t.id });
+      events.push({ at:new Date(t.createdAt).getTime(), kind:'工单', text: '新工单 ' + t.id + '：' + (t.title || String(t.problemDescription||'').slice(0,26)), by: '', link: '#/tickets/' + t.id });
     }
   });
   myOpps.forEach(o => events.push({ at:new Date(o.createdAt).getTime(), kind:'商机', text: '商机「' + o.name + '」当前阶段：' + o.stage, by: o.owner || '', link: '#/opps/' + o.id }));
@@ -1660,8 +1683,11 @@ function meKpiClick(i){
 Views.opps = (oid) => {
   const o = (Store.data.opportunities || []).find(x => x.id === oid);
   if(!o) return `<h1 class="page-title">商机不存在</h1><p class="page-desc"><a href="#/customers">返回客户列表</a></p>`;
+  if(!canSeeOpp(o)) return deniedView('#/customers','商机');
   const u = currentDemoUser();
   const c = Store.customer(o.customerId);
+  /* 编辑权限：负责人本人或演示管理员可改，其余身份只读（说明原因，不给失效控件） */
+  const canEditOpp = !o.owner || o.owner === u.name || u.role === 'admin';
   const names = [u.name].concat(Object.keys(COLLEAGUES).flatMap(k => COLLEAGUES[k]), DEMO_USERS.map(d => d.name)).filter((v, i, a) => a.indexOf(v) === i);
   return `
   <a href="${c ? '#/customers/' + c.id : '#/customers'}">&larr; 返回客户</a>
@@ -1670,7 +1696,7 @@ Views.opps = (oid) => {
   <div class="detail-grid">
     <div class="card white">
       <h2 class="section-h" style="margin-top:0">商机信息</h2>
-      <div class="info-row"><span class="info-label">预计金额</span><span><strong>¥ ${Number(o.amount).toLocaleString()}</strong>（虚构演示）</span></div>
+      <div class="info-row"><span class="info-label">预计金额</span><span><strong>¥ ${Number(o.amount).toLocaleString()}</strong></span></div>
       <div class="info-row"><span class="info-label">当前阶段</span><span>${stageBadge(o.stage)}${o.stage === '输单' && o.lossReason ? `<div class="sub" style="margin-top:4px">输单原因：${esc(o.lossReason)}</div>` : ''}</span></div>
       <div class="info-row"><span class="info-label">预计成交日期</span><span>${o.expectedCloseDate || '待确认'}</span></div>
       <div class="info-row"><span class="info-label">负责人</span><span>${esc(o.owner || '待确认')}${o.owner && o.owner !== u.name ? '（' + ownerTag(u, o.owner) + '）' : ''}</span></div>
@@ -1679,6 +1705,7 @@ Views.opps = (oid) => {
     </div>
     <div class="card white">
       <h2 class="section-h" style="margin-top:0">推进商机</h2>
+      ${canEditOpp ? `
       <div class="fieldblock"><label>更新阶段</label>
         <select id="op_stage">${OPP_STAGES.map(s => `<option ${s === o.stage ? 'selected' : ''}>${s}</option>`).join('')}</select>
       </div>
@@ -1688,7 +1715,9 @@ Views.opps = (oid) => {
         <select id="op_owner">${names.map(n => `<option ${n === o.owner ? 'selected' : ''}>${esc(n)}</option>`).join('')}${names.includes(o.owner) || !o.owner ? '' : `<option selected>${esc(o.owner)}</option>`}</select>
       </div>
       <button class="btn" style="width:100%;justify-content:center" onclick="saveOppEdit('${o.id}')">保存更新</button>
-      <p style="color:var(--muted);font-size:11.5px;margin-top:10px;line-height:1.5">演示身份下可直接推进阶段；实际产品应限制为负责人与管理员可编辑。</p>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px;line-height:1.55">保存后阶段变化会记入该客户的动态；选择「输单」时需填写输单原因。</p>` : `
+      <p style="font-size:13px;line-height:1.7;color:var(--text)">这条商机的负责人是 <strong>${esc(o.owner || '待确认')}</strong>，阶段推进由负责人本人完成。你可以查看进展与下一步建议，如需接手请把商机负责人变更为你。</p>
+      <div class="info-row" style="margin-top:12px"><span class="info-label">如需变更负责人</span><span class="tier">联系系统管理员或有权限的销售主管处理。</span></div>`}
     </div>
   </div>`;
 };
@@ -1712,12 +1741,12 @@ document.addEventListener('change', e => { if(e.target.id === 'op_stage'){ const
 let custScope = 'scope';   /* scope=范围内 / all=全部客户 */
 let custDrill = { industry:'', status:'', sort:'' };  /* 运营后台下钻条件 */
 Views.customers = () => {
-  /* 支持运营后台下钻：#/customers?scope=all&ind=xx&st=风险&sort=seats */
+  /* 支持运营后台与「我的」下钻：#/customers?scope=all|mine&ind=xx&st=风险&sort=seats */
   const qs = currentQuery || {};
   if(qs.scope === 'all') custScope = 'all';
-  if(qs.ind) custDrill.industry = decodeURIComponent(qs.ind);
-  if(qs.st) custDrill.status = qs.st;
-  custDrill.sort = qs.sort || '';
+  else if(qs.scope === 'mine') custScope = 'scope';
+  /* 下钻条件按 URL 重建，离开页面再回来不会残留上次点击的分类 */
+  custDrill = { industry: qs.ind ? decodeURIComponent(qs.ind) : '', status: qs.st || '', sort: qs.sort || '' };
   return `
   <h1 class="page-title">客户</h1>
   <p class="page-desc">${custScope === 'scope' ? SCOPE_LABEL[currentScope()] + '范围内的客户' : '演示环境全部客户'} · 点击行查看详情</p>
@@ -1780,7 +1809,7 @@ function renderCustomers(){
     </tbody></table></div>
   <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
     <button class="btn sm ghost" onclick="custScope = custScope === 'scope' ? 'all' : 'scope'; render()">${custScope === 'scope' ? '查看全部客户（含其他团队）' : '只看我的范围'}</button>
-    <span style="color:var(--muted);font-size:12px">当前显示 ${list.length} 家 · 演示身份为前端视角切换，非数据库权限隔离</span>
+    <span style="color:var(--muted);font-size:12px">共 ${list.length} 家客户</span>
   </div>`;
 }
 
@@ -1788,6 +1817,7 @@ function renderCustomers(){
 Views.customer = (cid) => {
   const c = Store.customer(cid);
   if(!c) return `<h1 class="page-title">客户不存在</h1><p class="page-desc">该客户可能已被删除。<a href="#/customers">返回客户列表</a></p>`;
+  if(!canSeeCustomer(c)) return deniedView('#/customers','客户');
   const u = currentDemoUser();
   const ts = Store.ticketsOf(cid).sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
   const open = ts.filter(t => t.status !== '已关闭' && t.status !== '已撤回');
@@ -1828,7 +1858,7 @@ Views.customer = (cid) => {
       <h2 class="section-h" style="margin-top:0">合同与服务</h2>
       <div class="info-row"><span class="info-label">合同到期</span><span><strong>${c.contractEnd || '待确认'}</strong>${(() => { if(!c.contractEnd) return ''; const dd = Math.ceil((new Date(c.contractEnd).getTime() - Date.now())/86400000); return dd > 0 && dd <= 60 ? `<span class="badge bp2" style="margin-left:8px">剩 ${dd} 天</span>` : dd <= 0 ? '<span class="badge bp1" style="margin-left:8px">已过期</span>' : ''; })()}</span></div>
       <div class="info-row"><span class="info-label">授权账号</span><span>${c.seats || 0} 个（合同约定容量）</span></div>
-      <div class="info-row"><span class="info-label">月收入</span><span>¥ ${(c.mrr||0).toLocaleString()}（虚构演示）</span></div>
+      <div class="info-row"><span class="info-label">月收入</span><span>¥ ${(c.mrr||0).toLocaleString()}</span></div>
       <div class="info-row"><span class="info-label">客户状态</span><span>${c.status === '风险' ? '<span class="badge bp1" style="background:var(--p1)">风险</span>' : c.status === '扩张' ? '<span class="badge st-doing">扩张</span>' : '<span class="badge st-close">稳定</span>'}</span></div>
       <div class="info-row"><span class="info-label">未关闭工单</span><span>${open.length ? open.length + ' 张' + (open.some(t=>t.priority==='P1') ? '（含紧急工单）' : '') : '无'}</span></div>
       <div class="info-row"><span class="info-label">工单分级</span><span>${['P1','P2','P3'].map(p => `<span class="badge b${p.toLowerCase()}" title="${PRIORITY_MEANING[p]}">${p} × ${ts.filter(t=>t.priority===p).length}</span>`).join(' ')}</span></div>
@@ -1849,32 +1879,43 @@ Views.customer = (cid) => {
 
 /* ---- AI 聊天 ---- */
 let currentSessionId = null;
+let pendingChatCustomer = null;   /* 从客户页带过来的预选客户，首次发送时才真正建会话 */
+/* 建会话的唯一入口：有客户则关联，无客户即全局咨询；空会话不落库，避免仅浏览污染共享库 */
+function ensureSession(cid){
+  const uid = currentDemoUser().id;
+  if(cid){
+    const exist = Store.data.chatSessions.find(x => x.customerId === cid && x.ownerUserId === uid);
+    if(exist){ currentSessionId = exist.id; return exist; }
+  }
+  const s = { id:'s' + Date.now(), customerId: cid || null, ownerUserId: uid, startedAt: new Date().toISOString(), messages: [] };
+  Store.data.chatSessions.push(s);
+  Store.save();
+  currentSessionId = s.id;
+  pendingChatCustomer = null;
+  return s;
+}
 Views.chat = (cid) => {
+  /* 关联客户进入：复用该客户下当前身份的既有会话；没有则只预选，不立即建空会话 */
   if(cid){
     const uid = currentDemoUser().id;
-    /* 身份归属：每个员工对同一客户各建自己的会话；无主历史会话不占用（保持公共可见） */
-    let s = Store.data.chatSessions.find(x => x.customerId === cid && x.ownerUserId === uid);
-    if(!s){
-      s = { id:'s' + Date.now(), customerId: cid, ownerUserId: uid, startedAt: new Date().toISOString(), messages: [] };
-      Store.data.chatSessions.push(s); Store.save();
-    }
-    currentSessionId = s.id;
+    const s = Store.data.chatSessions.find(x => x.customerId === cid && x.ownerUserId === uid);
+    if(s){ currentSessionId = s.id; pendingChatCustomer = null; }
+    else { currentSessionId = null; pendingChatCustomer = cid; }
+  } else if(!currentSessionId && pendingChatCustomer){
+    /* 保持在同一客户上 */
+  } else {
+    pendingChatCustomer = null;
   }
   const acc = accessibleSessions().slice().sort((a,b) => new Date(b.startedAt) - new Date(a.startedAt));
   if(currentSessionId && !acc.some(s => s.id === currentSessionId)) currentSessionId = null;
-  if(!currentSessionId && !cid && acc.length) currentSessionId = acc[0].id;
+  if(!currentSessionId && !cid && !pendingChatCustomer && acc.length) currentSessionId = acc[0].id;
+  const pc = pendingChatCustomer ? Store.customer(pendingChatCustomer) : null;
   return `
   <div class="chat-layout">
     <aside class="session-list">
       <div class="sl-head">
         <span>对话</span>
-        <button class="btn sm new-chat" onclick="newChatMenu(event)" title="新建对话">＋ 新对话</button>
-      </div>
-      <div class="new-chat-menu" id="newChatMenu">
-        <button onclick="newGlobalSession()">全局咨询（不关联客户）</button>
-        <div class="ncm-sep"></div>
-        <p>关联客户新建</p>
-        ${visibleData().myCustomers.concat(currentDemoUser().role === 'admin' ? Store.data.customers.filter(c => !visibleData().myCustomerIds.has(c.id)) : []).slice(0, 30).map(c => `<button onclick="location.hash='#/chat/${c.id}'">${esc(c.name)}</button>`).join('')}
+        <button class="btn sm new-chat" onclick="startNewChat()" title="新建一个全局咨询会话">＋ 新对话</button>
       </div>
       ${acc.length ? acc.map(s => {
         const c = s.customerId ? Store.customer(s.customerId) : null;
@@ -1883,36 +1924,38 @@ Views.chat = (cid) => {
           <div class="s-name">${esc(c ? c.name : '全局咨询')}${s.ownerUserId ? '' : '&nbsp;<span style="font-size:10.5px;color:var(--muted);font-weight:400">公共</span>'}</div>
           <div class="s-sub">${last ? esc((last.role==='user'?'我：':(last.role==='agent'?'AI：':'系统：')) + last.text.slice(0,24)) : '（暂无消息）'}</div>
         </div>`;
-      }).join('') : '<p style="font-size:12.5px;color:var(--muted);padding:14px 10px;line-height:1.6">还没有对话。点上方「＋ 新对话」开始，直接提问即可，无需先关联客户。</p>'}
-      <p class="sl-tip">会话按当前演示身份区分（Demo 前端过滤，非数据库权限隔离）。</p>
+      }).join('') : '<p style="font-size:12.5px;color:var(--muted);padding:14px 10px;line-height:1.6">还没有对话。直接输入问题即可，无需先关联客户。</p>'}
     </aside>
-    <section class="chat-panel" id="chatPanel">${chatPanelHTML()}</section>
+    <section class="chat-panel" id="chatPanel">${chatPanelHTML(pc)}</section>
   </div>`;
 };
-function newChatMenu(ev){
-  ev.stopPropagation();
-  const m = $('#newChatMenu'); if(!m) return;
-  m.classList.toggle('open');
+function startNewChat(){
+  pendingChatCustomer = null;
+  ensureSession(null);
+  chatJumpNext = true;
+  render();
+  const el = $('#chatInput'); if(el) el.focus();
 }
-document.addEventListener('click', e => { const m = document.getElementById('newChatMenu'); if(m && m.classList.contains('open') && !m.contains(e.target) && !e.target.closest('.new-chat')) m.classList.remove('open'); });
 /* 会话状态提示条：仅在异常时出现，正常在线不打扰 */
 function updateChatWarnBar(){
   const bar = $('#chatWarnBar'); if(!bar) return;
+  const s = Store.data.chatSessions.find(x => x.id === currentSessionId);
+  const isGlobal = s && !s.customerId;
   if(AI_STATUS.mode === 'nobalance'){
-    bar.innerHTML = `<div class="chat-warn">模型账户余额不足，暂时无法生成 AI 回复（不产生费用）。充值后自动恢复；期间你仍可转人工创建工单。</div>`;
+    bar.innerHTML = `<div class="chat-warn">暂时无法生成 AI 回复（服务额度用尽，不会产生费用）。恢复后自动可用；期间你仍可转人工创建工单。</div>`;
   } else if(AI_STATUS.mode !== 'ready' && AI_STATUS.mode !== 'checking'){
-    bar.innerHTML = `<div class="chat-warn">AI 服务暂不可用，本窗口不会生成 AI 回复；消息仍会保存，可转人工创建工单。</div>`;
+    bar.innerHTML = `<div class="chat-warn">AI 服务暂不可用，本窗口不会生成回复；你的提问仍会保存，可转人工创建工单。</div>`;
+  } else if(isGlobal && CLOUD.mode === 'online' && CLOUD.globalSessionBlocked){
+    bar.innerHTML = `<div class="chat-warn">这条全局对话暂时只保存在本机，不会同步给其他同事；关联客户后可正常同步。</div>`;
   } else bar.innerHTML = '';
 }
-function chatPanelHTML(){
+function chatPanelHTML(pc){
   if(!currentSessionId){
     return `<div class="chat-empty">
       <div class="ce-logo">星衡 <b>AI 客服</b></div>
-      <p class="ce-sub">产品功能、故障排查、操作指引，直接提问即可</p>
-      <div class="ce-actions">
-        <button class="btn" onclick="newGlobalSession()">开始全局咨询</button>
-        <span class="ce-alt">或从左侧选择客户发起带资料上下文的会话</span>
-      </div>
+      <p class="ce-sub">${pc ? '正在为「' + esc(pc.name) + '」发起对话' : '产品功能、故障排查、操作指引，直接提问即可'}</p>
+      ${pc ? `<div class="ce-actions"><span class="ctx-chip">已关联客户<button class="ctx-clear" onclick="cancelPendingChatCustomer()" title="解除关联">×</button></span><span class="ce-alt">提问时 AI 会参考该客户的资料、商机与工单</span></div>`
+           : '<div class="ce-actions"><span class="ce-alt">无需先关联客户；如需针对某位客户，可在对话中随时关联</span></div>'}
       <div class="ce-egs">
         <button onclick="seedExample('账号被锁定报错 E1002 怎么处理？')">账号被锁定报错 E1002 怎么处理？</button>
         <button onclick="seedExample('导出客户列表超过上限怎么办？')">导出客户列表超过上限怎么办？</button>
@@ -1920,14 +1963,13 @@ function chatPanelHTML(){
       </div>
     </div>
   <div class="chat-input">
-    <textarea id="chatInput" placeholder="直接输入问题，无需先关联客户…（Enter 发送）" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();seedSend();}"></textarea>
-    <button class="btn" onclick="seedSend()">发送</button>
+    <textarea id="chatInput" placeholder="直接输入问题，无需先关联客户…（Enter 发送）" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+    <button class="btn" onclick="sendChat()">发送</button>
   </div>`;
   }
   const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
   if(!s) return '';
   const c = s.customerId ? Store.customer(s.customerId) : null;
-  const globalBlocked = !s.customerId && CLOUD.mode === 'online' && CLOUD.globalSessionBlocked;
   return `
   <div class="chat-head">
     <strong>${c ? esc(c.name) : '全局咨询'}</strong>
@@ -1938,7 +1980,7 @@ function chatPanelHTML(){
   <div id="chatWarnBar"></div>
   <div class="chat-messages" id="chatMessages" onscroll="onChatScroll()">
     ${s.messages.length ? s.messages.map(m => msgHTML(m)).join('') :
-      `<div class="msg system"><div class="bubble">${c ? '已关联「' + esc(c.name) + '」。可直接把客户的问题贴进来，AI 会结合该客户的资料、商机与工单作答。' : '直接输入问题即可，无需关联客户。若问题与某个客户相关，可点右上角「＋ 关联」补充上下文。'}</div></div>`}
+      `<div class="msg agent"><div class="bubble">${c ? '已关联「' + esc(c.name) + '」。把客户的问题贴进来即可，我会结合该客户的资料、商机与工单作答。' : '直接输入问题即可，无需关联客户。若问题与某位客户相关，可点右上角「＋ 关联」补充上下文。'}</div><div class="meta"><span class="src-tag agent">AI 客服</span></div></div>`}
   </div>
   <button class="chat-jump" id="chatJumpLatest" onclick="jumpToLatest()">↓ 查看最新回复</button>
   <div class="chat-input">
@@ -1946,17 +1988,10 @@ function chatPanelHTML(){
     <button class="btn" onclick="sendChat()">发送</button>
   </div>`;
 }
+function cancelPendingChatCustomer(){ pendingChatCustomer = null; render(); }
 function seedExample(q){
-  if(!currentSessionId) newGlobalSession();
-  setTimeout(() => { const el = $('#chatInput'); if(el){ el.value = q; el.focus(); } }, 50);
-}
-/* 空状态下直接发送：先建全局会话再发送 */
-function seedSend(){
-  const el = $('#chatInput'); const t = el ? el.value.trim() : '';
-  if(!t) return;
-  newGlobalSession();
-  const el2 = $('#chatInput'); if(el2) el2.value = t;
-  sendChat();
+  const el = $('#chatInput'); if(!el) return;
+  el.value = q; el.focus();
 }
 /* 头部「＋ 关联」下拉（唯一的客户关联入口） */
 function openBindCustomerMenu(ev){
@@ -1993,7 +2028,7 @@ async function sendChat(){
   const input = $('#chatInput');
   const text = input.value.trim();
   if(!text) return;
-  if(!currentSessionId){ newGlobalSession(); }   /* 直接提问即可：自动开始全局会话 */
+  if(!currentSessionId){ ensureSession(pendingChatCustomer || null); }   /* 首次提问才建会话：可带预选客户，也可全局咨询 */
   const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
   if(!s) return;
   const userMsg = { role:'user', text, time:new Date().toISOString() };
@@ -2004,7 +2039,7 @@ async function sendChat(){
   const el0 = $('#chatMessages');
   const wasBottom = el0 && ChatScroll.nearBottom(el0);
   const savedTop = el0 ? el0.scrollTop : 0;
-  el0.innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg system" id="pendingMsg"><div class="bubble">…</div><div class="meta">正在回复…</div></div>`;
+  el0.innerHTML = s.messages.map(m=>msgHTML(m)).join('') + `<div class="msg agent pending" id="pendingMsg"><div class="bubble"><i></i><i></i><i></i></div><div class="meta">AI 正在回复…</div></div>`;
   if(wasBottom){
     const anchor = document.getElementById('pendingMsg');
     if(anchor) anchor.scrollIntoView({block:'end'});  // 刚好露出新消息，不强制更早内容
@@ -2086,16 +2121,7 @@ function jumpToLatest(){
   ChatScroll.newContent = false;
   setTimeout(() => { ChatScroll.save(el); ChatScroll.paint(el); }, 420);
 }
-function scrollChat(){ const el=$('#chatMessages'); if(el) el.scrollTop = el.scrollHeight; }  // 兼容保留：仅切会话等明确需要贴底处使用
-function switchSession(id){ currentSessionId = id; chatJumpNext = true; render(); }
-function newGlobalSession(){
-  const s = { id:'s' + Date.now(), customerId: null, ownerUserId: currentDemoUser().id, startedAt: new Date().toISOString(), messages: [] };
-  Store.data.chatSessions.push(s);
-  Store.save();
-  currentSessionId = s.id;
-  chatJumpNext = true;
-  render();
-}
+function switchSession(id){ currentSessionId = id; pendingChatCustomer = null; chatJumpNext = true; render(); }
 function bindSessionCustomer(cid){
   const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
   if(!s || !cid) return;
@@ -2118,46 +2144,69 @@ window.addEventListener('hashchange', ()=>{ /* hash 变化时由 render 处理 *
 
 /* ---- 工单列表（进入时默认只看与自己相关） ---- */
 let ticketFilters = { q:'', p:'', s:'', team:'', rel:'' };
+/* 关系筛选档位：默认「与我相关」，兼顾状态类快捷入口（待处理/待客户确认走下方状态筛选） */
+const TICKET_REL = [['','与我相关'],['open','未关闭'],['created','我创建的'],['assigned','分配给我的'],['all','全部工单']];
+const TICKET_STATUSES = ['待处理','处理中','待客户确认','已升级','已关闭','已撤回'];
 /* 状态存储值 → 员工可读文案（不改数据库枚举，仅界面表达） */
 const STATUS_TEXT = { '已升级':'已转交技术支持' };
 const statusText = s => STATUS_TEXT[s] || s;
 Views.tickets = () => {
-  /* 支持从「我的」KPI 与运营后台下钻：#/tickets?rel=open&pri=P1&status=待处理&team=... */
+  /* 支持从「我的」KPI 与运营后台下钻：#/tickets?rel=open|all|created|assigned&pri=P1&status=待处理&team=...
+     筛选条件每次进入都按 URL 重建：从别的入口回来不会残留上一次点选的分类 */
   const qs = currentQuery || {};
-  if(Object.keys(qs).length){
-    ticketFilters.rel = qs.rel || ticketFilters.rel;
-    ticketFilters.p = qs.pri || '';
-    ticketFilters.s = qs.status && ['待处理','处理中','待客户确认','已升级','已关闭','已撤回'].includes(qs.status) ? qs.status : '';
-    ticketFilters.team = qs.team || '';
-    if(qs.status === 'open'){ ticketFilters.rel = 'open'; ticketFilters.s = ''; }
-  }
+  const hasQ = Object.keys(qs).length > 0;
+  const REL_OK = ['','all','created','assigned','open'];
+  ticketFilters.rel = hasQ ? (REL_OK.includes(qs.rel) ? qs.rel : (qs.rel ? '' : ticketFilters.rel)) : '';
+  ticketFilters.p = hasQ ? (['P1','P2','P3'].includes(qs.pri) ? qs.pri : '') : '';
+  ticketFilters.s = hasQ && ['待处理','处理中','待客户确认','已升级','已关闭','已撤回'].includes(qs.status) ? qs.status : '';
+  ticketFilters.team = hasQ ? (qs.team || '') : '';
+  ticketFilters.q = '';
+  if(qs.status === 'open'){ ticketFilters.rel = 'open'; ticketFilters.s = ''; }
   const u = currentDemoUser();
   return `
   <h1 class="page-title">工单</h1>
   <p class="page-desc">优先级口径：P1 紧急（数据安全/丢失、全员无法使用）· P2 高（关键流程中断）· P3 一般（咨询或有替代操作）</p>
   <div class="toolbar">
-    ${[['','与我相关'],['all','全部工单'],['created','我创建的'],['assigned','分配给我的']].map(([v,l]) =>
-      `<button class="chip ${ticketFilters.rel === v ? 'on' : ''}" onclick="setTicketRel('${v}')">${l}</button>`).join('')}
+    ${TICKET_REL.map(([v,l]) =>
+      `<button class="chip ${ticketFilters.rel === v ? 'on' : ''}" onclick="setTicketRel(this,'${v}')">${l}</button>`).join('')}
     <input type="search" placeholder="搜索工单号、客户、描述…" value="${esc(ticketFilters.q)}" oninput="ticketFilters.q=this.value;renderTicketList()" style="flex:1;min-width:160px">
-    <select onchange="ticketFilters.p=this.value;renderTicketList()">
+    <select id="tPriSel" onchange="ticketFilters.p=this.value;renderTicketList()">
       <option value="">全部优先级</option>
       ${['P1','P2','P3'].map(p=>`<option ${ticketFilters.p===p?'selected':''}>${p} ${p==='P1'?'紧急':p==='P2'?'高':'一般'}</option>`).join('')}
     </select>
-    <select onchange="ticketFilters.s=this.value;renderTicketList()">
+    <select id="tStaSel" onchange="setTicketStatus(this.value)">
       <option value="">全部状态</option>
-      ${['待处理','处理中','待客户确认','已升级','已关闭','已撤回'].map(s=>`<option value="${s}" ${ticketFilters.s===s?'selected':''}>${statusText(s)}</option>`).join('')}
+      ${TICKET_STATUSES.map(s=>`<option value="${s}" ${ticketFilters.s===s?'selected':''}>${statusText(s)}</option>`).join('')}
     </select>
-    <select onchange="ticketFilters.team=this.value;renderTicketList()">
+    <select id="tTeamSel" onchange="ticketFilters.team=this.value;renderTicketList()">
       <option value="">全部团队</option>
       ${['技术支持团队','客户成功团队','商务团队'].map(t=>`<option ${ticketFilters.team===t?'selected':''}>${t}</option>`).join('')}
     </select>
     <button class="btn" onclick="openTicketForm()">新建工单</button>
   </div>
+  <div class="toolbar" style="margin:-6px 0 16px" id="ticketStatusChips">
+    <button class="chip ${ticketFilters.s === '' ? 'on' : ''}" data-v="" onclick="setTicketStatus('',this)">全部状态</button>
+    ${TICKET_STATUSES.map(s => `<button class="chip ${ticketFilters.s === s ? 'on' : ''}" data-v="${s}" onclick="setTicketStatus('${s}',this)">${statusText(s)}</button>`).join('')}
+  </div>
   ${UpdateTracker.deletedNotice('tickets')}
   <div id="ticketList"></div>
-  <p style="color:var(--muted);font-size:11.5px;margin-top:10px">默认展示与你（${esc(u.name)} · ${esc(u.roleLabel)}）工作职责相关的工单；${u.role === 'support' ? '技术支持默认可见分配给自己或转交技术支持团队的工单。' : '切换右上角身份或数据范围可见范围随之变化（Demo 前端过滤，非数据库权限隔离）。'}</p>`;
+  <p style="color:var(--muted);font-size:11.5px;margin-top:10px">默认展示与你（${esc(u.name)} · ${esc(u.roleLabel)}）工作职责相关的工单；${u.role === 'support' ? '技术支持默认可见分配给自己或转交技术支持团队的工单。' : '可在上方切换范围查看他人名下工单。'}</p>`;
 };
-function setTicketRel(v){ ticketFilters.rel = v; renderTicketList(); document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); event.target.classList.add('on'); }
+function setTicketRel(el, v){
+  ticketFilters.rel = v;
+  renderTicketList();
+  const bar = el && el.parentElement;
+  if(bar) bar.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === el));
+}
+/* 状态筛选：下拉框与快捷标签共用同一份状态，点任一处两边同步 */
+function setTicketStatus(v, el){
+  ticketFilters.s = v;
+  const sel = document.getElementById('tStaSel');
+  if(sel) sel.value = v;
+  const bar = document.getElementById('ticketStatusChips');
+  if(bar) bar.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', !el ? c.dataset.v === v : c === el));
+  renderTicketList();
+}
 function ticketMatchesRel(t, u, rel){
   if(rel === 'all') return true;
   if(rel === 'created') return t.createdBy === u.id;
@@ -2168,7 +2217,8 @@ function ticketMatchesRel(t, u, rel){
   return t.createdBy === u.id || t.owner === u.name || isColleagueName(u, t.owner)
     || (t.customerId && vis.myCustomerIds.has(t.customerId))
     || (u.role === 'support' && t.suggestedTeam === u.teamLabel)
-    || (u.role !== 'support' && isColleagueName(u, t.suggestedTeam ? t.suggestedTeam.replace('团队','') + '团队' : ''));
+    || (u.role === 'csm' && t.suggestedTeam === '客户成功团队（CSM）')
+    || (u.role === 'sales' && t.suggestedTeam === '商务团队');
 }
 function renderTicketList(){
   const f = ticketFilters;
@@ -2228,16 +2278,18 @@ function doTicketTransition(tid, next, detail){
   else if(next === '待处理' && from !== '待处理' && p.canProcess) ok = true;            /* 退回待处理 */
   else why = from === '已关闭' || from === '已撤回' ? '仅创建者或管理员可重新打开已结束工单' : '当前身份无权执行该操作';
   if(!ok){ toast(why || '不允许的状态流转'); return; }
-  const label = next === '已撤回' ? '撤回工单' : next === '已关闭' ? '关闭工单' : '状态变更';
-  logTicketAction(t, label + '：' + from + ' → ' + next, detail || '');
+  const label = next === '已撤回' ? '撤回工单' : next === '已关闭' ? '关闭工单'
+    : next === '已升级' ? '转交技术支持' : next === '待客户确认' ? '请客户确认' : '状态变更';
+  logTicketAction(t, label + '：' + statusText(from) + ' → ' + statusText(next), detail || '');
   t.status = next;
-  Store.save(); toast(`工单 ${tid} 已${next}`); render();
+  Store.save(); toast(`工单 ${tid} 已${statusText(next)}`); render();
 }
 
 /* ---- 工单详情 ---- */
 Views.ticket = (tid) => {
   const t = Store.data.tickets.find(x=>x.id===tid);
   if(!t) return `<h1 class="page-title">工单不存在</h1><p class="page-desc"><a href="#/tickets">返回工单列表</a></p>`;
+  if(!canSeeTicket(t)) return deniedView('#/tickets','工单');
   const c = Store.customer(t.customerId);
   const field = (label, val) => `<div class="info-row"><span class="info-label">${label}</span><span style="white-space:pre-wrap">${val ? esc(val) : '<span style="color:var(--muted)">待确认</span>'}</span></div>`;
   const p = ticketPerm(t);
@@ -2250,7 +2302,8 @@ Views.ticket = (tid) => {
     if(p.canWithdraw) ops.push(`<button class="btn ghost" onclick="withdrawTicket('${t.id}')">撤回工单</button>`);
   }
   if(t.status === '处理中'){
-    if(p.canSupplement) ops.push(`<button class="btn" onclick="openTicketSupplement('${t.id}')">补充问题描述</button>`);
+    if(p.canEdit) ops.push(`<button class="btn" onclick="openTicketEdit('${t.id}')">编辑工单</button>`);
+    if(p.canSupplement) ops.push(`<button class="btn ${p.canEdit ? 'ghost' : ''}" onclick="openTicketSupplement('${t.id}')">补充问题描述</button>`);
     if(p.canProcess){ ops.push(`<button class="btn ghost" onclick="doTicketTransition('${t.id}','待客户确认')">提请客户确认</button>`); ops.push(`<button class="btn ghost" onclick="addProcessNote('${t.id}')">添加处理记录</button>`);
       ops.push(`<button class="btn ghost" onclick="doTicketTransition('${t.id}','已升级')">转交技术支持</button>`); ops.push(`<button class="btn ghost" onclick="doTicketTransition('${t.id}','已关闭')">关闭工单</button>`); }
     if(p.canWithdraw) ops.push(`<button class="btn ghost" onclick="withdrawTicket('${t.id}')">撤回工单（申请）</button>`);
@@ -2399,7 +2452,7 @@ function openTicketEdit(tid){
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
         <div class="fieldblock"><label>问题类型</label><input id="et_type" value="${esc(t.problemType || '')}"></div>
         <div class="fieldblock"><label>优先级</label>
-          <select id="et_priority">${['P1','P2','P3'].map(p=>`<option ${t.priority===p?'selected':''}>${p}</option>`).join('')}</select>
+          <select id="et_priority">${['P1','P2','P3'].map(p=>`<option ${t.priority===p?'selected':''} value="${p}">${p} ${p==='P1'?'紧急':p==='P2'?'高':'一般'}</option>`).join('')}</select>
         </div>
       </div>
       <div class="fieldblock"><label>问题描述 / 客户诉求</label><textarea id="et_problem">${esc(t.problemDescription || '')}</textarea></div>
@@ -2495,7 +2548,7 @@ Views.analytics = () => {
       ${dist('P1 紧急', byP('P1'), total, 'var(--p1)', "goQuery('#/tickets',{rel:'all',pri:'P1'})")}
       ${dist('P2 高', byP('P2'), total, 'var(--p2)', "goQuery('#/tickets',{rel:'all',pri:'P2'})")}
       ${dist('P3 一般', byP('P3'), total, 'var(--p3)', "goQuery('#/tickets',{rel:'all',pri:'P3'})")}
-      <p class="ana-note">P1 数据安全/丢失或全员无法使用 · P2 关键流程中断 · P3 咨询或有替代操作</p>
+      <p class="ana-note">占比以全部 ${total} 张工单为分母（含已结束工单）· P1 数据安全/丢失或全员无法使用 · P2 关键流程中断 · P3 咨询或有替代操作</p>
     </div>
     <div class="card white">
       <h2 class="section-h" style="margin-top:0">工单状态分布</h2>
@@ -2601,61 +2654,6 @@ function adminDiagHTML(){
   </div>`;
 }
 
-/* ---- 顶栏快捷建单：轻量表单，可不关联客户（十项完整模板见工单页 → 新建工单） ---- */
-function openQuickTicketForm(){
-  $('#modalRoot').innerHTML = `
-  <div class="modal-mask" onclick="if(event.target===this)closeModal()">
-    <div class="modal" style="max-width:560px">
-      <div class="modal-h">快速新建工单</div>
-      <div class="modal-sub">轻量入口，适合随手记录问题；可以不关联客户。补充十项升级字段请在工单页使用完整模板。</div>
-      <div class="fieldblock"><label>标题 <em>*</em></label><input id="q_title" placeholder="如：移动端登录报错"></div>
-      <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 16px">
-        <div class="fieldblock"><label>关联客户（可选）</label>
-          <select id="q_customer"><option value="">不关联客户</option>${Store.data.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
-        </div>
-        <div class="fieldblock"><label>问题类型</label>
-          <select id="q_type"><option>功能咨询</option><option>故障排查</option><option>权限配置</option><option>数据问题</option><option>其他</option></select>
-        </div>
-        <div class="fieldblock"><label>优先级（P 级）</label>
-          <select id="q_priority"><option value="P3">P3 一般</option><option value="P2">P2 高优先级</option><option value="P1">P1 紧急</option></select>
-        </div>
-        <div class="fieldblock"><label>负责人</label><input id="q_owner" placeholder="如：唐予安"></div>
-      </div>
-      <div class="fieldblock"><label>问题描述</label><textarea id="q_problem" placeholder="问题的简要描述与客户诉求"></textarea></div>
-      <div class="modal-actions">
-        <button class="btn ghost" onclick="closeModal()">取消</button>
-        <button class="btn" onclick="saveQuickTicket()">保存工单</button>
-      </div>
-    </div>
-  </div>`;
-}
-function saveQuickTicket(){
-  const title = $('#q_title').value.trim();
-  if(!title){ toast('请填写工单标题'); return; }
-  const cid = $('#q_customer').value || null;
-  const problem = $('#q_problem').value.trim();
-  const t = {
-    id: 'T-' + String(Date.now()).slice(-6),
-    customerId: cid,
-    title,
-    problemType: $('#q_type').value,
-    owner: $('#q_owner').value.trim() || '待确认',
-    createdBy: currentDemoUser().id,
-    priority: $('#q_priority').value,
-    status: '待处理',
-    source: 'quick',
-    problemDescription: problem || title,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
-  };
-  Store.data.tickets.push(t);
-  logTicketAction(t, '创建工单（' + currentDemoUser().name + ' · 快捷建单）', '');
-  Store.save();
-  closeModal();
-  toast(`工单 ${t.id} 已创建${cid ? '' : '（未关联客户）'}`);
-  location.hash = '#/tickets/' + t.id;
-}
-
 /* =====================================================
  * 模态框：新建工单（统一入口：客户可选 + 升级字段按需补充）
  * ===================================================*/
@@ -2677,7 +2675,11 @@ function closeModal(){ $('#modalRoot').innerHTML = ''; }
 function openTicketForm(customerId, _a, _b, fromChat){
   const c = customerId ? Store.customer(customerId) : null;
   const u = currentDemoUser();
-  const owners = [...new Set([u.name].concat(COLLEAGUES[u.role] || [], COLLEAGUES.support, COLLEAGUES.sales))];
+  const owners = [...new Set(ALL_MEMBERS)];
+  /* 客户下拉与列表口径一致：默认只列当前身份可见客户，管理员列全部（避免建单入口绕开可见范围） */
+  const vis = visibleData();
+  const pickCust = u.role === 'admin' ? Store.data.customers
+    : (c && !vis.myCustomerIds.has(c.id) ? [c].concat(vis.myCustomers) : vis.myCustomers);
   const draft = (fromChat && window.__chatDraft) ? (window.__chatDraft.ticketDraft || null) : null;
   const lastDraft = (fromChat && window.__chatDraft && window.__chatDraft.lastUserText) ? window.__chatDraft.lastUserText : '';
   const aiPrefilled = !!draft;
@@ -2693,7 +2695,7 @@ function openTicketForm(customerId, _a, _b, fromChat){
         <div class="fieldblock"><label>关联客户（可选）</label>
           <select id="t_customer">
             <option value="">不关联客户（全局工单）</option>
-            ${Store.data.customers.map(x=>`<option value="${x.id}" ${c&&c.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}
+            ${pickCust.map(x=>`<option value="${x.id}" ${c&&c.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}
           </select>
         </div>
         <div class="fieldblock"><label>问题类型</label>
