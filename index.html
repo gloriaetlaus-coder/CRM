@@ -185,7 +185,8 @@ td .sub{font-size:12px;color:var(--muted)}
 .ctx-chip.ghost{background:var(--surface);color:var(--muted)}
 .ctx-chip .ctx-clear{background:var(--accent);color:#fff;border:none;border-radius:50%;width:16px;height:16px;line-height:16px;font-size:11px;padding:0;cursor:pointer;min-height:0}
 .ctx-chip.ghost .ctx-clear{background:var(--muted)}
-.bind-pop{position:absolute;top:calc(100% - 2px);right:14px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.12);z-index:9;width:250px;max-height:300px;overflow-y:auto;padding:6px}
+/* 弹层改为固定在视口定位：原先挂在 overflow:hidden 的会话面板内会被裁切，导致客户列表看不见 */
+.bind-pop{position:fixed;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);z-index:200;width:250px;max-height:min(58vh,320px);overflow-y:auto;padding:6px}
 .bind-pop p{font-size:11px;color:var(--muted);padding:6px 10px 4px}
 .bind-pop button{display:block;width:100%;text-align:left;font-size:13px;padding:7px 10px;border-radius:8px}
 .bind-pop button:hover{background:var(--surface)}
@@ -1963,7 +1964,7 @@ function chatPanelHTML(pc){
       <div class="ce-logo">星衡 <b>AI 客服</b></div>
       <p class="ce-sub">${pc ? '正在为「' + esc(pc.name) + '」发起对话' : '产品功能、故障排查、操作指引，直接提问即可'}</p>
       ${pc ? `<div class="ce-actions"><span class="ctx-chip">已关联客户<button class="ctx-clear" onclick="cancelPendingChatCustomer()" title="解除关联">×</button></span><span class="ce-alt">提问时 AI 会参考该客户的资料、商机与工单</span></div>`
-           : '<div class="ce-actions"><span class="ce-alt">无需先关联客户；如需针对某位客户，可在对话中随时关联</span></div>'}
+           : `<div class="ce-actions"><span class="ctx-chip ghost">未关联客户<button class="ctx-clear" onclick="openBindCustomerMenu(event)" title="关联客户">＋ 关联</button></span><span class="ce-alt">直接提问即可；如需针对某位客户，点「＋ 关联」补充上下文</span></div>`}
       <div class="ce-egs">
         <button onclick="seedExample('账号被锁定报错 E1002 怎么处理？')">账号被锁定报错 E1002 怎么处理？</button>
         <button onclick="seedExample('导出客户列表超过上限怎么办？')">导出客户列表超过上限怎么办？</button>
@@ -2001,19 +2002,54 @@ function seedExample(q){
   const el = $('#chatInput'); if(!el) return;
   el.value = q; el.focus();
 }
-/* 头部「＋ 关联」下拉（唯一的客户关联入口） */
+/* 头部「＋ 关联」下拉（唯一的客户关联入口）
+   弹层挂到 body 并按按钮实际位置定位：若留在会话面板内会被 overflow:hidden 裁切而看不见 */
 function openBindCustomerMenu(ev){
   ev.stopPropagation();
+  const anchor = ev.currentTarget || ev.target;
   let pop = document.getElementById('bindCustPop');
   if(pop){ pop.remove(); return; }
+  const list = visibleData().myCustomers;
   pop = document.createElement('div');
   pop.id = 'bindCustPop';
   pop.className = 'bind-pop';
   pop.innerHTML = `<p>关联客户（为 AI 补充该客户上下文）</p>
-    ${visibleData().myCustomers.slice(0,20).map(x=>`<button onclick="bindSessionCustomer('${x.id}');document.getElementById('bindCustPop').remove()">${esc(x.name)}</button>`).join('')}`;
-  document.querySelector('.chat-head').appendChild(pop);
-  setTimeout(() => document.addEventListener('click', function h(e){ if(!pop.contains(e.target)){ pop.remove(); document.removeEventListener('click', h); } }), 0);
+    ${(list.length ? list.slice(0,20) : []).map(x=>`<button onclick="bindCustomerPick('${x.id}')">${esc(x.name)}</button>`).join('')
+      || '<p style="padding:10px">当前范围内暂无可关联的客户。</p>'}`;
+  document.body.appendChild(pop);
+  const a = anchor.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let left = Math.min(Math.max(8, a.right - w), window.innerWidth - w - 8);
+  let top = a.bottom + 6;
+  if(top + h > window.innerHeight - 8) top = Math.max(8, a.top - h - 6);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+  const close = () => { pop.remove(); document.removeEventListener('mousedown', outside); window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+  const outside = (e) => { if(!pop.contains(e.target)) close(); };
+  setTimeout(() => {
+    document.addEventListener('mousedown', outside);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+  }, 0);
 }
+/* 选客户：已有会话直接改归属并同步云端；尚未建会话则先预选，首次提问时带客户建会话 */
+function bindCustomerPick(cid){
+  const pop = document.getElementById('bindCustPop'); if(pop) pop.remove();
+  const c = Store.customer(cid);
+  const s = currentSessionId ? Store.data.chatSessions.find(x => x.id === currentSessionId) : null;
+  if(s){
+    s.customerId = cid;
+    Store.save();
+    Cloud.upsertCore({ chatSessions: [s] });
+    render();
+    toast('已关联「' + ((c && c.name) || '客户') + '」，AI 将参考该客户资料作答');
+  } else {
+    pendingChatCustomer = cid;
+    render();
+    toast('已预选「' + ((c && c.name) || '客户') + '」，发送首个问题即建立关联会话');
+  }
+}
+function bindSessionCustomer(cid){ bindCustomerPick(cid); }
 function unbindSessionCustomer(ev){
   if(ev) ev.stopPropagation();
   const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
@@ -2130,14 +2166,6 @@ function jumpToLatest(){
   setTimeout(() => { ChatScroll.save(el); ChatScroll.paint(el); }, 420);
 }
 function switchSession(id){ currentSessionId = id; pendingChatCustomer = null; chatJumpNext = true; render(); }
-function bindSessionCustomer(cid){
-  const s = Store.data.chatSessions.find(x=>x.id===currentSessionId);
-  if(!s || !cid) return;
-  s.customerId = cid;
-  Store.save();
-  render();
-  toast('已关联客户，AI 将参考该客户资料作答');
-}
 function buildCustomerContext(cid){
   const c = Store.customer(cid);
   if(!c) return null;
