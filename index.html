@@ -1572,7 +1572,10 @@ Views.me = () => {
 
   /* ---- KPI（4 张全部可点击） ---- */
   const kpis = [
-    { n: myCustomers.length, label: (u.role === 'sales' ? '我跟进的客户' : u.role === 'support' ? '工单关联客户' : scope === 'self' ? '我负责的客户' : '团队客户'), act: () => goQuery('#/customers', {}) },
+    { n: myCustomers.length, label: (u.role === 'support' ? '工单关联客户'
+        : u.role === 'sales' ? (scope === 'self' ? '我跟进的客户' : '团队跟进的客户')
+        : scope === 'self' ? '我负责的客户' : (u.role === 'admin' ? '全部客户' : '团队客户')),
+      act: () => goQuery('#/customers', { scope: 'mine' }) },
     { n: todos.length, label: '今日待办', hot: todos.length > 0, act: () => flashSection('meTodos') },
     { n: openTickets.length, label: '我相关的未关闭工单', hot: openTickets.some(t => t.priority === 'P1'), act: () => goQuery('#/tickets', { status:'open' }) },
     { n: openOpps.length, label: '我在跟进的商机', act: () => flashSection('meOpps') }
