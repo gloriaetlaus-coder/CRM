@@ -72,6 +72,8 @@ main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh
 .card{background:var(--surface);border-radius:14px;padding:22px}
 .card.white{background:#fff;border:1px solid var(--border)}
 .grid{display:grid;gap:16px}
+/* 栅格子项默认 min-width:auto，内部不换行的长文字会把整列撑宽，导致页面右移并出现横向滚动 */
+.grid > *, .detail-grid > *, .cust-cols > *, .chat-layout > *, #dashGrid > *{min-width:0}
 .kpi-grid{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
 .kpi{background:var(--surface);border-radius:14px;padding:18px 20px}
 .kpi-num{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
