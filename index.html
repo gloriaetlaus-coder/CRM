@@ -26,7 +26,7 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);border
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 /* ---------- header ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-.topbar-inner{max-width:1200px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:16px}
+.topbar-inner{max-width:1600px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:16px}
 /* 员工身份入口（单一入口：头像+姓名 → 展开切换菜单） */
 .identity{position:relative;flex:none}
 .identity-btn{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border:1px solid var(--border);border-radius:999px;background:#fff;min-height:38px;max-width:240px}
@@ -66,7 +66,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .nav a:hover{color:var(--accent)}
 .nav a.active{color:var(--accent);background:#EAF3FE}
 /* ---------- layout ---------- */
-main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh - 130px)}
+main{max-width:1600px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh - 130px)}
 .page-title{font-size:28px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}
 .page-desc{color:var(--muted);margin-bottom:22px}
 .card{background:var(--surface);border-radius:14px;padding:22px}
@@ -83,9 +83,10 @@ main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh
 .todo-row:last-child{border-bottom:none}
 .todo-row:hover{background:var(--surface)}
 .todo-text{flex:1;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ev-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);color:var(--ink)}
+.ev-row{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);color:var(--ink)}
 .ev-row:last-child{border-bottom:none}
-.ev-text{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 动态内容允许换行，保证每条事件描述完整可读 */
+.ev-text{flex:1;min-width:0;font-size:13px;line-height:1.5}
 .ev-time{font-size:11.5px;color:var(--muted);white-space:nowrap;flex:none}
 .kpi-label{font-size:13px;color:var(--muted);margin-top:2px}
 .kpi-num.red{color:var(--p1)}
@@ -94,15 +95,16 @@ main{max-width:1200px;margin:0 auto;padding:28px 20px 60px;min-height:calc(100vh
 .kpi.link:hover{box-shadow:0 2px 12px rgba(0,0,0,.08);transform:translateY(-1px)}
 .kpi .kpi-go{font-size:12px;color:var(--accent);margin-top:4px}
 /* 离线提示条 */
-.offline-bar{max-width:1200px;margin:10px auto 0;padding:9px 16px;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-ink);border-radius:12px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.offline-bar{max-width:1600px;margin:10px auto 0;padding:9px 16px;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-ink);border-radius:12px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 main:has(>.offline-bar-first) {padding-top:14px}
 /* 待办行（事项 · 客户 · 截止 · 状态 · 下一步） */
 .todo-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--border);color:var(--ink)}
 .todo-item:last-child{border-bottom:none}
 .todo-item:hover{background:#F7F9FC}
 .todo-main{flex:1;min-width:0}
-.todo-main .t1{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.todo-main .t2{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 内联 span 上的 overflow 不起作用，必须块级化省略号才会真正截断长文字 */
+.todo-main .t1{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo-main .t2{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .todo-next{font-size:12px;color:var(--accent);white-space:nowrap;flex:none;padding-top:1px}
 .me-hero{background:linear-gradient(135deg,#F5F9FF 0%,#FFFFFF 60%);border:1px solid var(--border);border-radius:16px;padding:20px 24px}
 .me-flash{animation:meflash 1.2s ease}
@@ -239,7 +241,7 @@ td .sub{font-size:12px;color:var(--muted)}
 #toast.show{opacity:1}
 #dashGrid{grid-template-columns:1fr 300px}
 @media (max-width:768px){ #dashGrid{grid-template-columns:1fr !important} }
-footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:16px}
+footer{max-width:1600px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:16px}
 /* ---------- responsive ---------- */
 /* 平板/窄桌面：769–1080px 之间导航不再被挤出可视区（此前只有 ≤768px 才换行） */
 @media (max-width:1080px){
