@@ -791,30 +791,30 @@ const Cloud = {
       const OLD_STATUS = new Set(['待处理','处理中','已升级','已关闭']);
       const fullRows = data.tickets.map(t => this.ticketToRow(t));
       let { error } = await c.from('tickets').upsert(fullRows);
-      if(!error){ this.setCaps('ticketColsBlocked', false); this.setCaps('ticketAdvancedBlocked', false); }
+      if(!error){ CLOUD.setCaps('ticketColsBlocked', false); CLOUD.setCaps('ticketAdvancedBlocked', false); }
       else{
         const stripAdvanced = r => { const { title, problemType, owner, createdBy, actionLog, ...rest } = r; return rest; };
         const basic = fullRows.filter(r => OLD_STATUS.has(r.status) && r.customerId).map(stripAdvanced);
         const r2 = basic.length ? await c.from('tickets').upsert(basic) : { error: null };
         if(r2.error) throw r2.error;
-        this.setCaps('ticketColsBlocked', true);
-        this.setCaps('ticketAdvancedBlocked', true);
+        CLOUD.setCaps('ticketColsBlocked', true);
+        CLOUD.setCaps('ticketAdvancedBlocked', true);
       }
     }
     if(data.chatSessions?.length){
       /* 分三层 Capability 降级：①新结构（含 ownerUserId 归属列）→ ②旧结构（无归属列）→ ③原始结构（customerId 非空，仅客户会话） */
       const ownerRows = data.chatSessions.map(s => ({ id:s.id, customerId:s.customerId, ownerUserId: s.ownerUserId ?? null, started_at:s.startedAt||new Date().toISOString() }));
       let { error } = await c.from('conversations').upsert(ownerRows);
-      if(!error){ this.setCaps('convOwnerBlocked', false); this.setCaps('globalSessionBlocked', false); }
+      if(!error){ CLOUD.setCaps('convOwnerBlocked', false); CLOUD.setCaps('globalSessionBlocked', false); }
       else{
         const legacyRows = ownerRows.map(({ ownerUserId, ...rest }) => rest);
         ({ error } = await c.from('conversations').upsert(legacyRows));
-        if(!error){ this.setCaps('convOwnerBlocked', true); this.setCaps('globalSessionBlocked', false); }
+        if(!error){ CLOUD.setCaps('convOwnerBlocked', true); CLOUD.setCaps('globalSessionBlocked', false); }
         else{
           const custRows = legacyRows.filter(r => r.customerId);
           if(custRows.length){ const r2 = await c.from('conversations').upsert(custRows); if(r2.error) throw r2.error; }
-          this.setCaps('convOwnerBlocked', true);
-          this.setCaps('globalSessionBlocked', true);
+          CLOUD.setCaps('convOwnerBlocked', true);
+          CLOUD.setCaps('globalSessionBlocked', true);
         }
       }
     }
@@ -829,7 +829,7 @@ const Cloud = {
       if(error) throw error;
     }catch(e){
       console.warn('消息同步失败：', e.message||e);
-      if(s && !s.customerId) this.setCaps('globalSessionBlocked', true); // 全局会话暂不可同步，仅本机保存
+      if(s && !s.customerId) CLOUD.setCaps('globalSessionBlocked', true); // 全局会话暂不可同步，仅本机保存
     }
   },
 
@@ -2634,7 +2634,7 @@ function enterAdminMode(){
   confirmModal('进入管理模式', '进入后本浏览器可执行数据导出、导入与重置操作，并显示服务诊断信息。该状态仅当前浏览器会话有效，不影响其他访客，关闭浏览器后自动退出。确定进入吗？', () => {
     try{ sessionStorage.setItem('xh_admin_mode','1'); }catch(e){}
     render(); toast('已进入演示环境管理模式');
-    Cloud.probeTicketCols().then(() => { render(); updateNavBadges(); }).catch(() => {});
+    CLOUD.probeTicketCols().then(() => { render(); updateNavBadges(); }).catch(() => {});
   }, false);
 }
 function exitAdminMode(){ try{ sessionStorage.removeItem('xh_admin_mode'); }catch(e){} render(); toast('已退出管理模式'); }
